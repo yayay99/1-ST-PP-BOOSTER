@@ -128,10 +128,10 @@ class MainActivity : Activity() {
             page.addView(space(10))
         }
         addToolRow(
-            toolCard("MAGIC TOUCH", "Mapping visual", "✥") {
+            toolCard("MAGIC TOUCH", "Editor mapping visual", "✥") {
                 startActivity(Intent(this, MappingEditorActivity::class.java))
             },
-            toolCard("GAME GRAPHICS", "Custom texture settings", "▦") { startActivity(Intent(this, GraphicsTuningActivity::class.java)) }
+            toolCard("FF GRAPHICS", "Profil rekomendasi FF / MAX", "▦") { startActivity(Intent(this, GraphicsTuningActivity::class.java)) }
         )
         addToolRow(
             toolCard("FLOATING PANEL", "Panel game ringkas", "◫") { requestOverlayAndStart() },
@@ -145,7 +145,7 @@ class MainActivity : Activity() {
                 startActivity(Intent(this, FpsMonitorActivity::class.java))
             }
         )
-        page.addView(text("Catatan: profil grafis Minecraft adalah panduan pengaturan manual di dalam game. FPS game tidak diukur oleh indikator refresh rate.", 10f, muted))
+        page.addView(text("Catatan: profil grafis FF/FF MAX dan Minecraft adalah panduan untuk diterapkan manual di pengaturan game. Mapping adalah panduan visual, bukan injeksi sentuhan. Indikator Hz menunjukkan refresh rate layar, bukan FPS game.", 10f, muted))
         page.addView(space(10))
         page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 9f, muted, true))
         val scroll = ScrollView(this).apply {
