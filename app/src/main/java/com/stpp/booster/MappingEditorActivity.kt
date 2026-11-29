@@ -15,7 +15,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Visual layout editor for user-positioned touch markers.
@@ -76,6 +75,17 @@ class MappingEditorActivity : Activity() {
         buttons.addView(View(this), LinearLayout.LayoutParams(dp(8), 1))
         buttons.addView(actionButton("SAVE LAYOUT") { saveLayout() }, LinearLayout.LayoutParams(0, dp(46), 1f))
         root.addView(buttons)
+
+        val presets = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
+        }
+        presets.addView(actionButton("FPS PRESET") { applyPreset(true) }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        presets.addView(View(this), LinearLayout.LayoutParams(dp(8), 1))
+        presets.addView(actionButton("MOBA PRESET") { applyPreset(false) }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        root.addView(presets)
+
         setContentView(root)
         stage.post { restoreLayout() }
     }
@@ -103,23 +113,56 @@ class MappingEditorActivity : Activity() {
         }
         val size = dp(if (label == "MOVE") 66 else 58)
         stage.addView(marker, FrameLayout.LayoutParams(size, size))
+        var downRawX = 0f
+        var downRawY = 0f
+        var startLeft = 0
+        var startTop = 0
         marker.setOnTouchListener { view, event ->
             when (event.action) {
-                MotionEvent.ACTION_DOWN -> true
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    val lp = view.layoutParams as FrameLayout.LayoutParams
+                    startLeft = lp.leftMargin
+                    startTop = lp.topMargin
+                    true
+                }
                 MotionEvent.ACTION_MOVE -> {
                     val lp = view.layoutParams as FrameLayout.LayoutParams
-                    val nextX = view.x + event.x - view.width / 2f
-                    val nextY = view.y + event.y - view.height / 2f
-                    lp.leftMargin = nextX.toInt().coerceIn(0, max(0, stage.width - view.width))
-                    lp.topMargin = nextY.toInt().coerceIn(0, max(0, stage.height - view.height))
+                    lp.leftMargin = (startLeft + event.rawX - downRawX).toInt()
+                        .coerceIn(0, max(0, stage.width - view.width))
+                    lp.topMargin = (startTop + event.rawY - downRawY).toInt()
+                        .coerceIn(0, max(0, stage.height - view.height))
                     view.layoutParams = lp
                     true
                 }
-                MotionEvent.ACTION_UP -> true
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> true
                 else -> false
             }
         }
         markers.add(marker)
+    }
+
+    private fun applyPreset(fps: Boolean) {
+        // Positions are percentages of the preview area, not injected game controls.
+        val positions = if (fps) {
+            listOf(0.06f to 0.68f, 0.84f to 0.68f, 0.84f to 0.38f, 0.84f to 0.08f)
+        } else {
+            listOf(0.05f to 0.70f, 0.88f to 0.72f, 0.88f to 0.40f, 0.70f to 0.10f)
+        }
+        markers.forEachIndexed { index, view ->
+            val lp = view.layoutParams as FrameLayout.LayoutParams
+            val (xRatio, yRatio) = positions[index]
+            lp.leftMargin = (xRatio * max(0, stage.width - view.width)).toInt()
+            lp.topMargin = (yRatio * max(0, stage.height - view.height)).toInt()
+            view.layoutParams = lp
+            view.visibility = View.VISIBLE
+        }
+        Toast.makeText(
+            this,
+            (if (fps) "FPS" else "MOBA") + " visual preset applied. Tap SAVE LAYOUT to keep it.",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun restoreLayout() {
