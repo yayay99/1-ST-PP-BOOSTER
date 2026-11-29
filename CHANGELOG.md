@@ -3,7 +3,7 @@
 ## 0.1.1 - 2026-11-29
 
 - Added a branded vector launcher icon.
-- Floating panel position is remembered and can be reset.
+- Floating panel position is remembered, can be reset, and has LEFT/CENTER/RIGHT start presets.
 - Added panel transparency presets.
 - Mapping editor now supports show-all/hide-all controls and automatically saves marker positions and visibility.
 - Improved long-press marker hiding.
