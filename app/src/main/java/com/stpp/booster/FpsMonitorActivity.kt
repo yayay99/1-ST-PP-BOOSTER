@@ -61,8 +61,7 @@ class FpsMonitorActivity : Activity() {
 
     private fun renderInfo() {
         details.removeAllViews()
-        val display = if (Build.VERSION.SDK_INT >= 30) display else @Suppress("DEPRECATION") (windowManager.defaultDisplay)
-        val refreshRate = try { display?.refreshRate ?: 0f } catch (_: Exception) { 0f }
+        val refreshRate = try { readRefreshRate() } catch (_: Exception) { 0f }
         val metrics = resources.displayMetrics
         val rows = listOf(
             "DISPLAY REFRESH RATE" to if (refreshRate > 0f) "%.1f Hz".format(refreshRate) else "Unavailable",
@@ -76,6 +75,9 @@ class FpsMonitorActivity : Activity() {
         }
         details.addView(label("Refresh rate layar bukan FPS game. Game dapat berjalan pada FPS lebih rendah sesuai dukungan game dan perangkat.", 11f, muted))
     }
+
+    @Suppress("DEPRECATION")
+    private fun readRefreshRate(): Float = if (Build.VERSION.SDK_INT >= 30) display?.refreshRate ?: 0f else windowManager.defaultDisplay.refreshRate
 
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
