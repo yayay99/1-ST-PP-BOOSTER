@@ -258,6 +258,31 @@ class FloatingPanelService : Service() {
         root.addView(transparencyButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
         rows.add(transparencyButton)
 
+        addSectionLabel("PANEL START POSITION")
+        val positionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        listOf("LEFT", "CENTER", "RIGHT").forEachIndexed { index, label ->
+            val choice = TextView(this).apply {
+                text = label
+                textSize = 10f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xFF1A2B45.toInt())
+                    cornerRadius = dp(9).toFloat()
+                }
+                setOnClickListener { setPanelPosition(index) }
+            }
+            val lp = LinearLayout.LayoutParams(0, dp(36), 1f)
+            if (index < 2) lp.marginEnd = dp(5)
+            positionRow.addView(choice, lp)
+        }
+        root.addView(positionRow, LinearLayout.LayoutParams(dp(224), dp(36)).apply { bottomMargin = dp(7) })
+        rows.add(positionRow)
+
         val resetPosition = TextView(this).apply {
             text = "RESET PANEL POSITION"
             textSize = 11f
@@ -270,14 +295,7 @@ class FloatingPanelService : Service() {
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener {
-                val lp = params
-                if (lp != null) {
-                    lp.x = dp(12)
-                    lp.y = dp(110)
-                    try { panel?.let { wm.updateViewLayout(it, lp) } } catch (_: Exception) {}
-                    getSharedPreferences("stpp_panel", MODE_PRIVATE).edit()
-                        .putInt("x", lp.x).putInt("y", lp.y).apply()
-                }
+                setPanelPosition(0)
             }
         }
         root.addView(resetPosition, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
@@ -341,6 +359,20 @@ class FloatingPanelService : Service() {
         wm.addView(root, layoutParams)
     }
 
+
+    private fun setPanelPosition(position: Int) {
+        val lp = params ?: return
+        val availableWidth = (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0)
+        lp.x = when (position.coerceIn(0, 2)) {
+            0 -> dp(12).coerceAtMost(availableWidth)
+            1 -> availableWidth / 2
+            else -> (availableWidth - dp(12)).coerceAtLeast(0)
+        }
+        lp.y = dp(110)
+        try { panel?.let { wm.updateViewLayout(it, lp) } } catch (_: Exception) {}
+        getSharedPreferences("stpp_panel", MODE_PRIVATE).edit()
+            .putInt("x", lp.x).putInt("y", lp.y).apply()
+    }
 
     private fun cyclePanelTransparency() {
         panelTransparencyIndex = (panelTransparencyIndex + 1) % panelAlphaValues.size
