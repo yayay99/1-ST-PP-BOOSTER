@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -128,14 +129,7 @@ class MappingEditorActivity : Activity() {
                 cornerRadius = dp(28).toFloat()
                 setStroke(dp(2), 0xFF72C9FF.toInt())
             }
-            setOnLongClickListener {
-                AlertDialog.Builder(this@MappingEditorActivity)
-                    .setTitle("Hide marker?")
-                    .setMessage("Hide $label from this layout? This change will be saved automatically.")
-                    .setPositiveButton("HIDE") { _, _ -> visibility = View.GONE; persistLayout(false) }
-                    .setNegativeButton("CANCEL", null).show()
-                true
-            }
+
         }
         val baseSize = markerSizes[markerSizeIndex]
         val size = dp(if (label == "MOVE") (baseSize * 1.12f).toInt() else baseSize)
@@ -163,11 +157,31 @@ class MappingEditorActivity : Activity() {
                     view.layoutParams = lp
                     true
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { persistLayout(false); true }
+                MotionEvent.ACTION_UP -> {
+                    val heldLongEnough = event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()
+                    val movedFar = kotlin.math.abs(event.rawX - downRawX) > dp(12) ||
+                        kotlin.math.abs(event.rawY - downRawY) > dp(12)
+                    if (heldLongEnough && !movedFar) confirmHideMarker(view, label)
+                    persistLayout(false)
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> { persistLayout(false); true }
                 else -> false
             }
         }
         markers.add(marker)
+    }
+
+    private fun confirmHideMarker(view: View, label: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Hide marker?")
+            .setMessage("Hide $label from this layout? This change will be saved automatically.")
+            .setPositiveButton("HIDE") { _, _ ->
+                view.visibility = View.GONE
+                persistLayout(false)
+            }
+            .setNegativeButton("CANCEL", null)
+            .show()
     }
 
     private fun withMarkerOpacity(color: Int): Int {
