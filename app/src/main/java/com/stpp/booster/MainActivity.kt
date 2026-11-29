@@ -131,7 +131,7 @@ class MainActivity : Activity() {
             toolCard("MAGIC TOUCH", "Mapping visual", "✥") {
                 startActivity(Intent(this, MappingEditorActivity::class.java))
             },
-            toolCard("MC GRAPHICS", "Preset Minecraft", "▦") { openGraphicsInfo() }
+            toolCard("GAME GRAPHICS", "Custom texture settings", "▦") { startActivity(Intent(this, GraphicsTuningActivity::class.java)) }
         )
         addToolRow(
             toolCard("FLOATING PANEL", "Panel game ringkas", "◫") { requestOverlayAndStart() },
