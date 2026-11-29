@@ -26,7 +26,7 @@
 
 ## Build
 
-Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release.
+Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release. Follow the [device test checklist](TESTING.md) before wider distribution.
 
 ## Important limitations
 
