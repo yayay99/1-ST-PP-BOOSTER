@@ -226,6 +226,22 @@ class FloatingPanelService : Service() {
         root.addView(crosshairThickness, thicknessLp)
         rows.add(crosshairThickness)
 
+        val centerCrosshair = TextView(this).apply {
+            text = "CENTER CROSSHAIR"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { centerCrosshair() }
+        }
+        root.addView(centerCrosshair, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        rows.add(centerCrosshair)
+
         addSectionLabel("DISPLAY")
         val refreshChipButton = TextView(this).apply {
             text = "SCREEN Hz OVERLAY: OFF"
@@ -485,6 +501,23 @@ class FloatingPanelService : Service() {
             crosshairView?.let { try { wm.updateViewLayout(it, lp) } catch (_: Exception) {} }
         }
         crosshairView?.invalidate()
+    }
+
+    private fun centerCrosshair() {
+        val size = dp(crosshairSizes[crosshairSizeIndex])
+        val metrics = resources.displayMetrics
+        val x = ((metrics.widthPixels - size) / 2).coerceAtLeast(0)
+        val y = ((metrics.heightPixels - size) / 2).coerceAtLeast(0)
+        getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit()
+            .putInt("position_x", x)
+            .putInt("position_y", y)
+            .apply()
+        crosshairParams?.let { lp ->
+            lp.x = x
+            lp.y = y
+            crosshairView?.let { try { wm.updateViewLayout(it, lp) } catch (_: Exception) {} }
+        }
+        Toast.makeText(this, "Crosshair dipindahkan ke tengah layar.", Toast.LENGTH_SHORT).show()
     }
 
     private fun cycleCrosshairThickness() {
