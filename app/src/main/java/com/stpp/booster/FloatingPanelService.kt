@@ -205,9 +205,9 @@ class FloatingPanelService : Service() {
     }
 
 
+    @Suppress("DEPRECATION")
     private fun readScreenRefreshLabel(): String {
         val rate = try {
-            @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT >= 30) display?.refreshRate ?: 0f else wm.defaultDisplay.refreshRate
         } catch (_: Exception) { 0f }
         return if (rate > 0f) "SCREEN  %.0f Hz".format(rate) else "SCREEN  Hz unavailable"
