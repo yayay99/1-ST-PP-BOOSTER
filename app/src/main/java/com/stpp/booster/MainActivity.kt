@@ -94,7 +94,7 @@ class MainActivity : Activity() {
         page.addView(space(9))
         page.addView(action("FLOATING WINDOW  •  DRAGGABLE PANEL", false) { requestOverlayAndStart() })
         page.addView(space(9))
-        page.addView(action("GRAPHICS PROFILES  •  ANDROID 11+", false) { openGraphicsInfo() })
+        page.addView(action("MINECRAFT GRAPHICS  •  ANDROID 11+", false) { openGraphicsInfo() })
         page.addView(space(9))
         page.addView(action("DEVICE OPTIMIZATION", false) {
             startActivity(Intent(this, DeviceOptimizerActivity::class.java))
