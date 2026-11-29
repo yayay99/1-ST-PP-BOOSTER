@@ -197,7 +197,7 @@ class FloatingPanelService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        horizontalScroll.addView(contentRow, HorizontalScrollView.LayoutParams(
+        horizontalScroll.addView(contentRow, android.widget.FrameLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
         root.addView(horizontalScroll, LinearLayout.LayoutParams(dp(302), dp(54)))
