@@ -47,7 +47,7 @@ class MappingEditorActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
         })
         root.addView(TextView(this).apply {
-            text = "Drag markers to arrange your layout. Long-press a marker to hide it."
+            text = "Drag markers to arrange your layout. Long-press a marker to hide it; changes auto-save."
             textSize = 12f
             setTextColor(0xFF9AAFC8.toInt())
             setPadding(0, dp(7), 0, dp(5))
@@ -131,7 +131,7 @@ class MappingEditorActivity : Activity() {
             setOnLongClickListener {
                 AlertDialog.Builder(this@MappingEditorActivity)
                     .setTitle("Hide marker?")
-                    .setMessage("Hide $label from this layout? Save the layout to keep this change.")
+                    .setMessage("Hide $label from this layout? This change will be saved automatically.")
                     .setPositiveButton("HIDE") { _, _ -> visibility = View.GONE; persistLayout(false) }
                     .setNegativeButton("CANCEL", null).show()
                 true
@@ -217,8 +217,8 @@ class MappingEditorActivity : Activity() {
         persistLayout(false)
         Toast.makeText(
             this,
-            if (visible) "All markers shown. Tap SAVE LAYOUT to keep this change."
-            else "All markers hidden. Tap SAVE LAYOUT to keep this change.",
+            if (visible) "All markers shown and saved."
+            else "All markers hidden and saved.",
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -241,7 +241,7 @@ class MappingEditorActivity : Activity() {
         persistLayout(false)
         Toast.makeText(
             this,
-            (if (fps) "FPS" else "MOBA") + " visual preset applied. Tap SAVE LAYOUT to keep it.",
+            (if (fps) "FPS" else "MOBA") + " visual preset applied and saved.",
             Toast.LENGTH_SHORT
         ).show()
     }
