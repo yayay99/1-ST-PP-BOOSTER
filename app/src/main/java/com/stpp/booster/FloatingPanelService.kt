@@ -23,6 +23,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -187,6 +188,20 @@ class FloatingPanelService : Service() {
         header.addView(fold)
         root.addView(header)
 
+        val horizontalScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            setPadding(0, 0, 0, 0)
+        }
+        val contentRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        horizontalScroll.addView(contentRow, HorizontalScrollView.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(horizontalScroll, LinearLayout.LayoutParams(dp(320), dp(54)))
+
         fun addSectionLabel(label: String) {
             val heading = TextView(this).apply {
                 text = label
@@ -197,7 +212,10 @@ class FloatingPanelService : Service() {
                 letterSpacing = 0.14f
                 setPadding(dp(4), dp(8), 0, dp(5))
             }
-            root.addView(heading, LinearLayout.LayoutParams(dp(186), dp(24)))
+            heading.gravity = Gravity.CENTER
+            heading.textSize = 8f
+            heading.maxLines = 2
+            contentRow.addView(heading, LinearLayout.LayoutParams(dp(76), dp(44)))
             rows.add(heading)
         }
 
@@ -212,11 +230,12 @@ class FloatingPanelService : Service() {
         toolItems.forEach { (label, message) ->
             val item = TextView(this).apply {
                 text = label
-                textSize = 11f
+                textSize = 9f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(11), 0, dp(8), 0)
+                gravity = Gravity.CENTER
+                maxLines = 2
+                setPadding(dp(5), 0, dp(5), 0)
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(0xFF1A2B45.toInt())
                     cornerRadius = dp(10).toFloat()
@@ -240,20 +259,21 @@ class FloatingPanelService : Service() {
                     }
                 }
             }
-            val lp = LinearLayout.LayoutParams(dp(186), dp(36))
+            val lp = LinearLayout.LayoutParams(dp(112), dp(36))
             lp.bottomMargin = dp(5)
-            root.addView(item, lp)
+            contentRow.addView(item, lp)
             rows.add(item)
         }
 
         addSectionLabel("CROSSHAIR SETTINGS")
         val crosshair = TextView(this).apply {
             text = "CROSSHAIR: OFF"
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            gravity = Gravity.CENTER
+            maxLines = 2
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
@@ -261,9 +281,9 @@ class FloatingPanelService : Service() {
             setOnClickListener { toggleCrosshair() }
         }
         crosshairButton = crosshair
-        val crossLp = LinearLayout.LayoutParams(dp(186), dp(36))
+        val crossLp = LinearLayout.LayoutParams(dp(112), dp(36))
         crossLp.bottomMargin = dp(7)
-        root.addView(crosshair, crossLp)
+        contentRow.addView(crosshair, crossLp)
         rows.add(crosshair)
 
         val crosshairStyle = TextView(this).apply {
@@ -272,7 +292,7 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
@@ -280,9 +300,9 @@ class FloatingPanelService : Service() {
             setOnClickListener { cycleCrosshairColor() }
         }
         crosshairStyleButton = crosshairStyle
-        val styleLp = LinearLayout.LayoutParams(dp(186), dp(36))
+        val styleLp = LinearLayout.LayoutParams(dp(112), dp(36))
         styleLp.bottomMargin = dp(7)
-        root.addView(crosshairStyle, styleLp)
+        contentRow.addView(crosshairStyle, styleLp)
         rows.add(crosshairStyle)
 
         val crosshairSize = TextView(this).apply {
@@ -291,15 +311,15 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener { cycleCrosshairSize() }
         }
-        val sizeLp = LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) }
-        root.addView(crosshairSize, sizeLp)
+        val sizeLp = LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) }
+        contentRow.addView(crosshairSize, sizeLp)
         rows.add(crosshairSize)
 
         val crosshairThickness = TextView(this).apply {
@@ -308,15 +328,15 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener { cycleCrosshairThickness() }
         }
-        val thicknessLp = LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) }
-        root.addView(crosshairThickness, thicknessLp)
+        val thicknessLp = LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) }
+        contentRow.addView(crosshairThickness, thicknessLp)
         rows.add(crosshairThickness)
 
         val centerCrosshair = TextView(this).apply {
@@ -325,14 +345,14 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener { centerCrosshair() }
         }
-        root.addView(centerCrosshair, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
+        contentRow.addView(centerCrosshair, LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(centerCrosshair)
 
         addSectionLabel("DISPLAY")
@@ -342,7 +362,7 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
@@ -350,7 +370,7 @@ class FloatingPanelService : Service() {
             setOnClickListener { toggleRefreshOverlay() }
         }
         refreshOverlayButton = refreshChipButton
-        root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
+        contentRow.addView(refreshChipButton, LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(refreshChipButton)
 
         val centerRefreshChip = TextView(this).apply {
@@ -359,14 +379,14 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener { centerRefreshOverlay() }
         }
-        root.addView(centerRefreshChip, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
+        contentRow.addView(centerRefreshChip, LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(centerRefreshChip)
 
         addSectionLabel("PANEL APPEARANCE")
@@ -376,14 +396,14 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener { cyclePanelTransparency() }
         }
-        root.addView(transparencyButton, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
+        contentRow.addView(transparencyButton, LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(transparencyButton)
 
         addSectionLabel("PANEL START POSITION")
@@ -408,7 +428,7 @@ class FloatingPanelService : Service() {
             if (index < 2) lp.marginEnd = dp(5)
             positionRow.addView(choice, lp)
         }
-        root.addView(positionRow, LinearLayout.LayoutParams(dp(186), dp(32)).apply { bottomMargin = dp(7) })
+        contentRow.addView(positionRow, LinearLayout.LayoutParams(dp(112), dp(32)).apply { bottomMargin = dp(7) })
         rows.add(positionRow)
 
         val resetPosition = TextView(this).apply {
@@ -417,7 +437,7 @@ class FloatingPanelService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(11), 0, dp(8), 0)
+            setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
                 cornerRadius = dp(10).toFloat()
@@ -426,7 +446,7 @@ class FloatingPanelService : Service() {
                 setPanelPosition(0)
             }
         }
-        root.addView(resetPosition, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
+        contentRow.addView(resetPosition, LinearLayout.LayoutParams(dp(112), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(resetPosition)
 
         val close = TextView(this).apply {
@@ -438,20 +458,20 @@ class FloatingPanelService : Service() {
             setPadding(0, dp(8), 0, dp(4))
             setOnClickListener { stopSelf() }
         }
-        root.addView(close)
+        contentRow.addView(close)
 
         val windowType = if (Build.VERSION.SDK_INT >= 26)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else WindowManager.LayoutParams.TYPE_PHONE
 
         val layoutParams = WindowManager.LayoutParams(
-            dp(204), WindowManager.LayoutParams.WRAP_CONTENT, windowType,
+            dp(320), WindowManager.LayoutParams.WRAP_CONTENT, windowType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             val positionPrefs = getSharedPreferences("stpp_panel", MODE_PRIVATE)
-            x = positionPrefs.getInt("x", dp(12)).coerceIn(0, (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0))
+            x = positionPrefs.getInt("x", dp(12)).coerceIn(0, (resources.displayMetrics.widthPixels - dp(320)).coerceAtLeast(0))
             y = positionPrefs.getInt("y", dp(110)).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
         }
 
@@ -467,7 +487,7 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    layoutParams.x = (originX + (event.rawX - downX).toInt()).coerceIn(0, (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0))
+                    layoutParams.x = (originX + (event.rawX - downX).toInt()).coerceIn(0, (resources.displayMetrics.widthPixels - dp(320)).coerceAtLeast(0))
                     layoutParams.y = (originY + (event.rawY - downY).toInt()).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
                     try { wm.updateViewLayout(root, layoutParams) } catch (_: Exception) {}
                     true
@@ -490,7 +510,7 @@ class FloatingPanelService : Service() {
 
     private fun setPanelPosition(position: Int) {
         val lp = params ?: return
-        val availableWidth = (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0)
+        val availableWidth = (resources.displayMetrics.widthPixels - dp(320)).coerceAtLeast(0)
         lp.x = when (position.coerceIn(0, 2)) {
             0 -> dp(12).coerceAtMost(availableWidth)
             1 -> availableWidth / 2
@@ -773,8 +793,6 @@ class FloatingPanelService : Service() {
             val header = view.getChildAt(0) as? LinearLayout
             val fold = header?.getChildAt(1) as? TextView
             fold?.text = if (collapsed) "+" else "−"
-            val close = view.getChildAt(view.childCount - 1)
-            close.visibility = if (collapsed) View.GONE else View.VISIBLE
             try { params?.let { wm.updateViewLayout(view, it) } } catch (_: Exception) {}
         }
     }
