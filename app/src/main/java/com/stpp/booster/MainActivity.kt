@@ -1,9 +1,13 @@
 package com.stpp.booster
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -11,94 +15,247 @@ import android.view.View
 import android.widget.*
 
 class MainActivity : Activity() {
-    private val bg = Color.rgb(7, 12, 23)
+    private val bg = Color.rgb(5, 9, 18)
+    private val surface = Color.rgb(15, 25, 42)
+    private val tile = Color.rgb(21, 36, 58)
     private val blue = Color.rgb(0, 112, 255)
+    private val cyan = Color.rgb(56, 189, 248)
     private val white = Color.WHITE
-    private val muted = Color.rgb(160, 177, 201)
+    private val muted = Color.rgb(151, 170, 196)
+    private val prefs by lazy { getSharedPreferences("stpp_games", MODE_PRIVATE) }
+    private lateinit var gamesContainer: LinearLayout
+
+    data class Game(val label: String, val packageName: String, val icon: android.graphics.drawable.Drawable)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(28), dp(20), dp(20))
-            setBackgroundColor(bg)
-        }
-        root.addView(text("1-ST PP", 30f, blue, true))
-        root.addView(text("GAMING SPACE  •  PERFORMANCE TOOLS", 11f, muted, true))
-        root.addView(space(22))
-        root.addView(section("MY GAMES"))
-        root.addView(text("Game discovery and launch will appear here. Android only lists apps that expose a launcher activity.", 13f, muted))
-        root.addView(space(12))
-        root.addView(action("SCAN INSTALLED GAMES") { showGames() })
-        root.addView(space(20))
-        root.addView(section("GAMING TOOLS"))
-        root.addView(action("OPEN FLOATING PANEL") { requestOverlayAndStart() })
-        root.addView(space(10))
-        root.addView(action("GRAPHICS PROFILES  •  ANDROID 11+") {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                showInfo("Graphics profiles", "This section will expose only display options supported by your Android device. It will not edit protected game files or promise unsupported FPS.")
-            } else showInfo("Not supported", "Graphics profile controls require Android 11 or newer.")
-        })
-        root.addView(space(10))
-        root.addView(action("ABOUT & PERMISSIONS") {
-            showInfo("1-ST PP", "Floating controls require the Android 'Display over other apps' permission. Some tools depend on device and game compatibility.")
-        })
-        root.addView(space(18))
-        root.addView(text("EARLY DEVELOPMENT BUILD  •  ANDROID 10–16 TARGET", 10f, muted, true))
-        setContentView(ScrollView(this).apply { addView(root) })
+        window.decorView.systemUiVisibility = 0
+        buildHome()
     }
 
-    private fun showGames() {
+    override fun onResume() {
+        super.onResume()
+        if (::gamesContainer.isInitialized) renderGames()
+    }
+
+    private fun buildHome() {
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(24), dp(18), dp(28))
+            setBackgroundColor(bg)
+        }
+        val brandRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        brand.addView(text("1-ST PP", 30f, blue, true))
+        brand.addView(text("G A M I N G   S P A C E", 10f, muted, true))
+        brandRow.addView(brand)
+        brandRow.addView(pill("BOOSTER", cyan))
+        page.addView(brandRow)
+        page.addView(space(20))
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = rounded(surface, Color.rgb(30, 75, 130), 18)
+        }
+        hero.addView(text("READY TO PLAY?", 12f, cyan, true))
+        hero.addView(space(5))
+        hero.addView(text("Your games. Your setup.", 21f, white, true))
+        hero.addView(space(5))
+        hero.addView(text("Launch a game and open your gaming tools whenever you need them.", 12f, muted))
+        hero.addView(space(14))
+        hero.addView(action("OPEN FLOATING TOOLS", true) { requestOverlayAndStart() })
+        page.addView(hero)
+        page.addView(space(22))
+
+        val gamesHeader = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        gamesHeader.addView(text("MY GAMES", 15f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+        gamesHeader.addView(smallAction("+ ADD GAME") { chooseGames() })
+        page.addView(gamesHeader)
+        page.addView(space(10))
+        gamesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(gamesContainer)
+        page.addView(space(22))
+
+        page.addView(text("QUICK TOOLS", 15f, white, true))
+        page.addView(space(10))
+        page.addView(action("FLOATING WINDOW  •  DRAGGABLE PANEL", false) { requestOverlayAndStart() })
+        page.addView(space(9))
+        page.addView(action("GRAPHICS PROFILES  •  ANDROID 11+", false) { openGraphicsInfo() })
+        page.addView(space(9))
+        page.addView(action("DEVICE OPTIMIZATION", false) {
+            showInfo("Device optimization", "The next version will add battery and device-status tools. Android does not allow this app to clear another app's private cache.")
+        })
+        page.addView(space(20))
+        page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 10f, muted, true))
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(page)
+            setBackgroundColor(bg)
+        }
+        setContentView(scroll)
+        renderGames()
+    }
+
+    private fun chooseGames() {
         val pm = packageManager
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = pm.queryIntentActivities(intent, 0)
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val candidates = pm.queryIntentActivities(launcher, 0)
             .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(pm).toString().lowercase() }
-        val names = apps.map { it.loadLabel(pm).toString() }.toTypedArray()
-        if (names.isEmpty()) { showInfo("My Games", "No launchable apps were found."); return }
-        AlertDialog.Builder(this).setTitle("Installed apps")
-            .setItems(names) { _, which ->
-                val launch = pm.getLaunchIntentForPackage(apps[which].activityInfo.packageName)
-                if (launch != null) startActivity(launch)
-            }.setNegativeButton("Close", null).show()
+        if (candidates.isEmpty()) {
+            showInfo("Add games", "No launchable apps were found on this device.")
+            return
+        }
+        val selected = prefs.getStringSet("selected_packages", emptySet())!!.toMutableSet()
+        val labels = candidates.map { it.loadLabel(pm).toString() }.toTypedArray()
+        val checked = BooleanArray(candidates.size) { candidates[it].activityInfo.packageName in selected }
+        AlertDialog.Builder(this)
+            .setTitle("Choose games")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                val pkg = candidates[which].activityInfo.packageName
+                if (isChecked) selected.add(pkg) else selected.remove(pkg)
+            }
+            .setPositiveButton("SAVE") { _, _ ->
+                prefs.edit().putStringSet("selected_packages", selected).apply()
+                renderGames()
+            }
+            .setNegativeButton("CANCEL", null)
+            .show()
+    }
+
+    private fun renderGames() {
+        if (!::gamesContainer.isInitialized) return
+        gamesContainer.removeAllViews()
+        val selected = prefs.getStringSet("selected_packages", emptySet()) ?: emptySet()
+        val pm = packageManager
+        val games = selected.mapNotNull { pkg ->
+            try {
+                val app = pm.getApplicationInfo(pkg, 0)
+                Game(pm.getApplicationLabel(app).toString(), pkg, pm.getApplicationIcon(app))
+            } catch (_: Exception) { null }
+        }.sortedBy { it.label.lowercase() }
+
+        if (games.isEmpty()) {
+            val empty = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(24), dp(16), dp(24))
+                background = rounded(surface, Color.rgb(35, 55, 80), 16)
+            }
+            empty.addView(text("NO GAMES ADDED", 13f, white, true))
+            empty.addView(space(5))
+            empty.addView(text("Tap + ADD GAME to choose installed apps.", 11f, muted))
+            gamesContainer.addView(empty)
+            return
+        }
+
+        games.chunked(2).forEach { rowGames ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            rowGames.forEach { game ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(10), dp(14), dp(10), dp(12))
+                    background = rounded(tile, Color.rgb(35, 65, 105), 15)
+                    setOnClickListener {
+                        val launch = pm.getLaunchIntentForPackage(game.packageName)
+                        if (launch != null) startActivity(launch)
+                        else Toast.makeText(this@MainActivity, "Cannot launch this app", Toast.LENGTH_SHORT).show()
+                    }
+                    setOnLongClickListener {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle(game.label)
+                            .setMessage("Remove this game from 1-ST PP?")
+                            .setPositiveButton("REMOVE") { _, _ ->
+                                val updated = selected.toMutableSet()
+                                updated.remove(game.packageName)
+                                prefs.edit().putStringSet("selected_packages", updated).apply()
+                                renderGames()
+                            }
+                            .setNegativeButton("CANCEL", null).show()
+                        true
+                    }
+                }
+                val icon = ImageView(this).apply { setImageDrawable(game.icon); scaleType = ImageView.ScaleType.FIT_CENTER }
+                card.addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)))
+                card.addView(space(8))
+                card.addView(text(game.label, 12f, white, true).apply { gravity = Gravity.CENTER; maxLines = 2 })
+                val lp = LinearLayout.LayoutParams(0, dp(116), 1f)
+                lp.marginEnd = dp(7)
+                row.addView(card, lp)
+            }
+            if (rowGames.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(116), 1f))
+            val rowLp = LinearLayout.LayoutParams(-1, -2)
+            rowLp.bottomMargin = dp(8)
+            gamesContainer.addView(row, rowLp)
+        }
+        gamesContainer.addView(text("Tip: long-press a game card to remove it.", 10f, muted))
     }
 
     private fun requestOverlayAndStart() {
         if (Settings.canDrawOverlays(this)) {
             startService(Intent(this, FloatingPanelService::class.java))
         } else {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")))
-            Toast.makeText(this, "Allow 'Display over other apps', then return and tap again.", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            Toast.makeText(this, "Allow 'Display over other apps', then return and tap OPEN FLOATING TOOLS.", Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun action(title: String, click: () -> Unit): View =
+    private fun openGraphicsInfo() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            showInfo("Graphics profiles", "Android 11+ graphics tools are being developed. 1-ST PP will show only settings supported by your device. It cannot safely rewrite protected Free Fire files or guarantee an FPS unlock.")
+        } else {
+            showInfo("Android version", "Graphics profiles require Android 11 or newer. Other 1-ST PP features remain available on Android 10.")
+        }
+    }
+
+    private fun action(title: String, primary: Boolean, click: () -> Unit): View =
         TextView(this).apply {
-            text = title
-            textSize = 14f
-            setTextColor(white)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), 0, dp(16), 0)
-            background = rounded(Color.rgb(19, 34, 55), blue)
-            minHeight = dp(54)
-            setOnClickListener { click() }
+            text = title; textSize = 12f; setTypeface(typeface, Typeface.BOLD)
+            setTextColor(white); gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), 0, dp(15), 0)
+            background = rounded(if (primary) blue else surface, if (primary) cyan else Color.rgb(38, 65, 100), 13)
+            minHeight = dp(50); setOnClickListener { click() }
         }
 
-    private fun section(title: String) = text(title, 13f, blue, true)
+    private fun smallAction(title: String, click: () -> Unit) = TextView(this).apply {
+        text = title; textSize = 11f; setTypeface(typeface, Typeface.BOLD)
+        setTextColor(cyan); setPadding(dp(12), dp(8), dp(12), dp(8))
+        background = rounded(surface, Color.rgb(35, 85, 145), 20)
+        setOnClickListener { click() }
+    }
+
+    private fun pill(title: String, color: Int) = TextView(this).apply {
+        text = title; textSize = 9f; setTypeface(typeface, Typeface.BOLD)
+        setTextColor(color); setPadding(dp(10), dp(7), dp(10), dp(7))
+        background = rounded(surface, color, 20)
+    }
+
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value; textSize = size; setTextColor(color)
-            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
         }
-    private fun space(h: Int) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, dp(h)) }
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun rounded(color: Int, stroke: Int) = android.graphics.drawable.GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(14).toFloat(); setStroke(dp(1), stroke)
+
+    private fun space(height: Int) = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(1, dp(height))
     }
-    private fun showInfo(title: String, message: String) =
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun rounded(color: Int, stroke: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat(); setStroke(dp(1), stroke)
+    }
+
+    private fun showInfo(title: String, message: String) {
         AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("OK", null).show()
+    }
 }
