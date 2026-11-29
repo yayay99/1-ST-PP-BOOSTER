@@ -9,6 +9,7 @@
     <application
         android:allowBackup="false"
         android:label="1-ST PP"
+        android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name=".DeviceOptimizerActivity" android:exported="false" />
