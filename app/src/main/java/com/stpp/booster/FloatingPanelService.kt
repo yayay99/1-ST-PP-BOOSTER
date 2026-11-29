@@ -70,7 +70,7 @@ class FloatingPanelService : Service() {
 
         val toolItems = listOf(
             "MAGIC TOUCH & MAPPING" to "Touch overlay and mapping controls are being developed. Availability depends on Android permissions and game compatibility.",
-            "SENSITIVITY" to "Sensitivity helper presets are planned. Android apps cannot directly change a game's private sensitivity setting.",
+            "SENSITIVITY" to "Open personal sensitivity presets."
             "FPS MONITOR" to "FPS and refresh information will be shown where Android exposes measurable data. This does not unlock unsupported FPS.",
             "HP OPTIMIZER" to "Device status and battery tools are planned. Android does not let this app clear another app's private cache.",
             "FLOATING APPS" to "This opens the app-launcher workflow. Full floating windows depend on the selected app and Android multi-window support."
@@ -88,7 +88,9 @@ class FloatingPanelService : Service() {
                     cornerRadius = dp(10).toFloat()
                 }
                 setOnClickListener {
-                    if (label == "MAGIC TOUCH & MAPPING") {
+                    if (label == "SENSITIVITY") {
+                        startActivity(Intent(this@FloatingPanelService, SensitivityActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } else if (label == "MAGIC TOUCH & MAPPING") {
                         val intent = Intent(this@FloatingPanelService, MappingEditorActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
