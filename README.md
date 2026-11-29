@@ -7,7 +7,7 @@
 ## Project goals
 
 - Game Space: discover and organize installed games, add/remove favorites, and launch games.
-- Floating panel: movable, collapsible overlay with saved position, left/center/right start presets, reset-position control, and adjustable transparency.
+- Floating panel: compact, movable, collapsible overlay with saved position, left/center/right start presets, reset-position control, adjustable transparency, and selected-game session monitoring. Usage Access is required for automatic hide behavior.
 - Mapping editor: draggable MOVE/FIRE/AIM/JUMP visual markers, FPS/MOBA presets, show/hide controls, size/opacity settings, reset, and automatic per-device layout saving. This editor is a visual guide only; it does not inject game touches.
 - Sensitivity helpers: device-side guidance; no claim of changing a game's internal sensitivity.
 - FPS tools: show measurable performance information where available; a target label is not an FPS unlock.
@@ -26,7 +26,7 @@
 
 ## Build
 
-Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release. Follow the [device test checklist](TESTING.md) before wider distribution.
+Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release. The foreground monitor displays an ongoing notification while it watches for selected games; Android may still restrict background behavior on some device manufacturers. Follow the [device test checklist](TESTING.md) before wider distribution.
 
 ## Important limitations
 
