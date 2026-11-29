@@ -34,6 +34,42 @@ class SensitivityActivity : Activity() {
         root.addView(label("PERSONAL PRESET • 1-ST PP", 10f, cyan, true))
         root.addView(label("Atur nilai referensi sesuai kenyamanan. Nilai ini disimpan di 1-ST PP dan tidak mengubah sensitivitas di dalam game secara otomatis.", 12f, muted).apply { setPadding(0, dp(12), 0, dp(14)) })
 
+        val presetRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        val presets = listOf(
+            "BALANCED" to listOf(80, 75, 70, 65, 50),
+            "FAST DRAG" to listOf(95, 90, 85, 80, 60),
+            "CONTROL" to listOf(70, 65, 60, 55, 40)
+        )
+        presets.forEachIndexed { index, preset ->
+            val button = TextView(this).apply {
+                text = preset.first
+                textSize = 9f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(white)
+                gravity = android.view.Gravity.CENTER
+                setPadding(dp(3), 0, dp(3), 0)
+                background = GradientDrawable().apply {
+                    setColor(0xFF1A3554.toInt())
+                    cornerRadius = dp(9).toFloat()
+                }
+                setOnClickListener {
+                    preset.second.forEachIndexed { valueIndex, value ->
+                        bars.getOrNull(valueIndex)?.progress = value
+                        prefs.edit().putInt("value_$valueIndex", value).apply()
+                        values.getOrNull(valueIndex)?.text = value.toString()
+                    }
+                    Toast.makeText(this@SensitivityActivity, "${preset.first} reference saved", Toast.LENGTH_SHORT).show()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(0, dp(40), 1f)
+            if (index < presets.lastIndex) lp.marginEnd = dp(6)
+            presetRow.addView(button, lp)
+        }
+        root.addView(presetRow, LinearLayout.LayoutParams(-1, dp(40)).apply { bottomMargin = dp(12) })
+
         names.forEachIndexed { index, name ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
