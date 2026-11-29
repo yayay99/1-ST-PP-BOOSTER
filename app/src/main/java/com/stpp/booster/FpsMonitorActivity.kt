@@ -63,8 +63,19 @@ class FpsMonitorActivity : Activity() {
         details.removeAllViews()
         val refreshRate = try { readRefreshRate() } catch (_: Exception) { 0f }
         val metrics = resources.displayMetrics
+        val supportedModes = try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                display?.supportedModes
+                    ?.map { it.refreshRate }
+                    ?.distinct()
+                    ?.sorted()
+                    ?.joinToString(" / ") { "%.0f Hz".format(it) }
+                    ?: "Unavailable"
+            } else "Not exposed by this Android version"
+        } catch (_: Exception) { "Unavailable" }
         val rows = listOf(
             "DISPLAY REFRESH RATE" to if (refreshRate > 0f) "%.1f Hz".format(refreshRate) else "Unavailable",
+            "SUPPORTED SCREEN MODES" to supportedModes,
             "SCREEN RESOLUTION" to "${metrics.widthPixels} × ${metrics.heightPixels}",
             "ANDROID VERSION" to "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             "DEVICE" to "${Build.MANUFACTURER} ${Build.MODEL}"
