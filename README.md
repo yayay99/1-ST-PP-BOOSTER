@@ -1,1 +1,33 @@
-# 1-ST-PP-BOOSTER
+# 1-ST PP
+
+**Gaming Space & Performance Tools for Android 10–16**
+
+1-ST PP is an Android-native gaming companion project built with Kotlin. The visual direction is Dark Neon Blue, with a Game Space-inspired home screen and a movable floating tools panel.
+
+## Project goals
+
+- Game Space: discover and organize installed games, add/remove favorites, and launch games.
+- Floating panel: movable, collapsible overlay with permission onboarding.
+- Touch tools: configurable on-screen overlay controls and saved layouts where Android APIs and game compatibility allow.
+- Sensitivity helpers: device-side guidance; no claim of changing a game's internal sensitivity.
+- FPS tools: show measurable performance information where available; a target label is not an FPS unlock.
+- Graphics profiles: Android 11+ interface for supported display settings and safe, reversible profiles.
+- Device tools: battery information, storage/cache guidance, and performance monitoring.
+- Crosshair overlay: optional visual reticle with user-granted overlay permission.
+- Floating apps: app picker/launcher; full app windows depend on Android multi-window/PiP support.
+
+## Compatibility
+
+- Minimum Android: Android 10 (API 29)
+- Graphics profile interface: Android 11+ (API 30), capability-checked at runtime
+- Initial target SDK: 35
+- Language: Kotlin
+- Theme: Dark Neon Blue
+
+## Build
+
+Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. This is an early development scaffold and needs device testing before release.
+
+## Important limitations
+
+Android apps cannot universally force a game's FPS, change its internal sensitivity, unlock unsupported refresh rates, alter private game graphics files, clear other apps' private caches, or show every app in a floating window. Features use documented Android APIs, explicit user permissions, and runtime compatibility checks.
