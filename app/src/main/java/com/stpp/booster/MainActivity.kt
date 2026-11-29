@@ -139,6 +139,14 @@ class MainActivity : Activity() {
                 startActivity(Intent(this, DeviceOptimizerActivity::class.java))
             }
         )
+        addToolRow(
+            toolCard("MINECRAFT GRAPHICS", "Profil rekomendasi video", "▤") { openGraphicsInfo() },
+            toolCard("FPS / SCREEN INFO", "Info layar & refresh rate", "◷") {
+                startActivity(Intent(this, FpsMonitorActivity::class.java))
+            }
+        )
+        page.addView(text("Catatan: profil grafis Minecraft adalah panduan pengaturan manual di dalam game. FPS game tidak diukur oleh indikator refresh rate.", 10f, muted))
+        page.addView(space(10))
         page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 9f, muted, true))
         val scroll = ScrollView(this).apply {
             isFillViewport = true
