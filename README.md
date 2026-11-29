@@ -24,6 +24,12 @@
 - Language: Kotlin
 - Theme: Dark Neon Blue
 
+## Current build status
+
+- Version: **0.1.7** (debug / early access).
+- The GitHub Actions build confirms that the project compiles and the debug APK is packaged. It does not replace installation and runtime testing on a physical Android device.
+- Do not treat the graphics controls as a game renderer modification: Free Fire, Free Fire MAX, and Minecraft settings must be applied inside each game. Mapping markers are visual guides and the display monitor reports screen refresh rate, not game FPS.
+
 ## Build
 
 Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release. The foreground monitor displays an ongoing notification while it watches for selected games; Android may still restrict background behavior on some device manufacturers. Follow the [device test checklist](TESTING.md) before wider distribution.
