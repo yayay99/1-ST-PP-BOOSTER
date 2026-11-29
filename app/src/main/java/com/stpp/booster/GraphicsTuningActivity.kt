@@ -34,9 +34,9 @@ class GraphicsTuningActivity : Activity() {
         val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(15),dp(18),dp(15),dp(18)); setBackgroundColor(bg) }
         root.addView(txt("GAME GRAPHICS",23f,Color.WHITE,true))
         root.addView(txt("TEXTURE FILTERING  •  CUSTOM VISUAL",10f,cyan,true))
-        root.addView(txt("Pilih game dan sesuaikan rekomendasi kualitas visual.",11f,muted).apply { setPadding(0,dp(7),0,dp(12)) })
+        root.addView(txt("Profil rekomendasi terpisah untuk Free Fire dan Free Fire MAX.",11f,muted).apply { setPadding(0,dp(7),0,dp(12)) })
         val games=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-        listOf("FREE FIRE" to "FREE_FIRE","FF MAX" to "FREE_FIRE_MAX","MINECRAFT" to "MINECRAFT").forEach { (label,id) ->
+        listOf("FREE FIRE" to "FREE_FIRE","FF MAX" to "FREE_FIRE_MAX").forEach { (label,id) ->
             val b=TextView(this).apply { text=label; gravity=Gravity.CENTER; textSize=9f; setTypeface(typeface,Typeface.BOLD); setTextColor(if(game==id) Color.BLACK else Color.WHITE); setPadding(dp(5),dp(12),dp(5),dp(12)); background=GradientDrawable().apply { setColor(if(game==id) cyan else card); cornerRadius=dp(9).toFloat() }; setOnClickListener { game=id; prefs.edit().putString("game",game).apply(); render() } }
             games.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply { marginEnd=dp(5) })
         }
@@ -57,7 +57,7 @@ class GraphicsTuningActivity : Activity() {
             pr.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply { marginEnd=dp(4) })
         }
         body.addView(pr)
-        section("DETAIL TEKSTUR")
+        section("TARGET DETAIL TEKSTUR (REKOMENDASI)")
         val detail=prefs.getInt(key("detail"),60)
         val detailBox=option("Kualitas tekstur: $detail%","Geser untuk menyesuaikan target kualitas visual.")
         val value=txt("$detail%",11f,cyan,true); detailBox.addView(value)
@@ -66,11 +66,11 @@ class GraphicsTuningActivity : Activity() {
             override fun onStartTrackingTouch(s:SeekBar?) {}
             override fun onStopTrackingTouch(s:SeekBar?) {}
         }) })
-        section("TEXTURE FILTERING")
-        toggle("Pixel tajam","Menajamkan tepi tekstur jika game menyediakan opsi sejenis.","sharp",false)
-        toggle("Batas detail tegas","Menambah penekanan detail jarak jauh jika didukung.","edges",false)
-        toggle("Anisotropic filtering","Penyaringan tekstur miring/jarak jauh jika didukung.","anisotropic",true)
-        section("RESOLUSI TEKSTUR")
+        section("TARGET EFEK VISUAL (CATATAN PROFIL)")
+        toggle("Pixel tajam","Preferensi profil saja; bukan pengubah grafis otomatis di Free Fire.","sharp",false)
+        toggle("Batas detail tegas","Preferensi profil saja; tidak mengubah render game.","edges",false)
+        toggle("Anisotropic filtering","Hanya catatan target; Free Fire tidak menyediakan kontrol universal dari aplikasi luar.","anisotropic",true)
+        section("TARGET RESOLUSI TEKSTUR (REKOMENDASI)")
         val chosen=prefs.getString(key("resolution"),"PENUH") ?: "PENUH"
         val rr=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
         listOf("PENUH","1/2","1/4","1/8","1/5").forEach { v ->
@@ -83,8 +83,9 @@ class GraphicsTuningActivity : Activity() {
             val launch=packageManager.getLaunchIntentForPackage(pkg)
             if(launch!=null) startActivity(launch) else Toast.makeText(this,"Game tidak ditemukan.",Toast.LENGTH_LONG).show()
         })
-        body.addView(button("SIMPAN PENGATURAN") { Toast.makeText(this,"Preset tersimpan. Terapkan opsi yang tersedia secara manual di dalam game.",Toast.LENGTH_LONG).show() })
-        body.addView(txt("Catatan: menu ini menyimpan preset/rekomendasi. Android tidak memberi akses universal untuk mengubah file atau pengaturan grafis internal game secara otomatis.",10f,muted).apply { setPadding(0,dp(10),0,dp(12)) })
+        body.addView(button("SIMPAN PROFIL REKOMENDASI") { Toast.makeText(this,"Profil rekomendasi tersimpan untuk game yang dipilih.",Toast.LENGTH_LONG).show() })
+        body.addView(txt(if(game=="FREE_FIRE_MAX") "Free Fire MAX: buka Settings > Graphics. Untuk FPS stabil, pilih Smooth dan High FPS sesuai kemampuan HP; turunkan Shadow bila tersedia." else "Free Fire: buka Settings > Graphics. Untuk FPS stabil, pilih Smooth dan High FPS sesuai kemampuan HP; matikan Shadow bila tersedia.",11f,Color.WHITE).apply { setPadding(dp(12),dp(11),dp(12),dp(11)); background=bg() })
+        body.addView(txt("PENTING: pilihan di layar ini hanya menyimpan profil rekomendasi. Android tidak memberi akses universal untuk mengubah pengaturan grafis internal Free Fire/Free Fire MAX secara otomatis. Terapkan pilihan yang tersedia langsung di menu Graphics game.",10f,muted).apply { setPadding(0,dp(10),0,dp(12)) })
         setContentView(root)
     }
     private fun toggle(title:String,desc:String,id:String,default:Boolean) {
