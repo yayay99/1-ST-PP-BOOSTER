@@ -11,6 +11,7 @@
         android:label="1-ST PP"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
+        <activity android:name=".SensitivityActivity" android:exported="false" />
         <activity android:name=".MappingEditorActivity" android:exported="false" />
         <activity android:name=".GraphicsProfilesActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
