@@ -149,6 +149,57 @@ class GraphicsProfilesActivity : Activity() {
             root.addView(card, lp)
         }
 
+        root.addView(label("GRAFIK BEBAN GRAFIS RELATIF", 13f, white, true).apply {
+            setPadding(0, dp(18), 0, dp(5))
+        })
+        root.addView(label(
+            "Perbandingan ilustratif antar-preset, bukan hasil benchmark atau pengukuran FPS.",
+            10f, muted
+        ).apply { setPadding(0, 0, 0, dp(10)) })
+
+        val chartRows = listOf(
+            Triple("LOW LAG", 28, "RENDAH"),
+            Triple("BALANCED", 58, "SEDANG"),
+            Triple("HIGH VISUAL", 90, "TINGGI")
+        )
+        chartRows.forEach { (name, level, description) ->
+            val chartRow = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = cardBackground(prefs.getString("profile", "BALANCED") == name)
+            }
+            val heading = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+            heading.addView(label(name, 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+            heading.addView(label(description, 9f, cyan, true))
+            chartRow.addView(heading)
+            val track = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                background = GradientDrawable().apply {
+                    setColor(0xFF26384F.toInt())
+                    cornerRadius = dp(5).toFloat()
+                }
+                clipToPadding = true
+                clipChildren = true
+            }
+            val fill = TextView(this).apply {
+                background = GradientDrawable().apply {
+                    setColor(0xFF168BFF.toInt())
+                    cornerRadius = dp(5).toFloat()
+                }
+            }
+            track.addView(fill, LinearLayout.LayoutParams(0, dp(8), level / 100f))
+            track.addView(TextView(this), LinearLayout.LayoutParams(0, dp(8), (100 - level) / 100f))
+            chartRow.addView(track, LinearLayout.LayoutParams(-1, dp(8)).apply {
+                topMargin = dp(8)
+            })
+            root.addView(chartRow, LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = dp(7)
+            })
+        }
+
         val note = label(
             "IMPORTANT: 1-ST PP menyimpan pilihan preset dan memberi panduan saja. Android tidak mengizinkan aplikasi ini mengubah file privat atau pengaturan internal Minecraft secara otomatis. Terapkan nilai yang tersedia secara manual di Minecraft > Settings > Video. Nama opsi dapat berbeda menurut versi game.",
             11f, muted
