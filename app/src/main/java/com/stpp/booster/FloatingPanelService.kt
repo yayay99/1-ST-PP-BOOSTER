@@ -72,7 +72,7 @@ class FloatingPanelService : Service() {
             "MAGIC TOUCH & MAPPING" to "Touch overlay and mapping controls are being developed. Availability depends on Android permissions and game compatibility.",
             "SENSITIVITY" to "Open personal sensitivity presets.",
             "FPS MONITOR" to "FPS and refresh information will be shown where Android exposes measurable data. This does not unlock unsupported FPS.",
-            "HP OPTIMIZER" to "Device status and battery tools are planned. Android does not let this app clear another app's private cache.",
+            "HP OPTIMIZER" to "Open battery and device status tools.",
             "FLOATING APPS" to "This opens the app-launcher workflow. Full floating windows depend on the selected app and Android multi-window support."
         )
         toolItems.forEach { (label, message) ->
@@ -88,7 +88,9 @@ class FloatingPanelService : Service() {
                     cornerRadius = dp(10).toFloat()
                 }
                 setOnClickListener {
-                    if (label == "FPS MONITOR") {
+                    if (label == "HP OPTIMIZER") {
+                        startActivity(Intent(this@FloatingPanelService, DeviceOptimizerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } else if (label == "FPS MONITOR") {
                         startActivity(Intent(this@FloatingPanelService, FpsMonitorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } else if (label == "SENSITIVITY") {
                         startActivity(Intent(this@FloatingPanelService, SensitivityActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
