@@ -89,7 +89,7 @@ class MainActivity : Activity() {
         page.addView(action("GRAPHICS PROFILES  •  ANDROID 11+", false) { openGraphicsInfo() })
         page.addView(space(9))
         page.addView(action("DEVICE OPTIMIZATION", false) {
-            showInfo("Device optimization", "The next version will add battery and device-status tools. Android does not allow this app to clear another app's private cache.")
+            startActivity(Intent(this, DeviceOptimizerActivity::class.java))
         })
         page.addView(space(20))
         page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 10f, muted, true))
