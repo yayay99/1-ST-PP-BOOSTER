@@ -20,6 +20,7 @@
         <activity android:name=".SensitivityActivity" android:exported="false" />
         <activity android:name=".MappingEditorActivity" android:exported="false" />
         <activity android:name=".GraphicsProfilesActivity" android:exported="false" />
+        <activity android:name=".GraphicsTuningActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
