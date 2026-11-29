@@ -43,4 +43,5 @@ This is an early-access debug build. Test on a real device before calling it rel
 - Sensitivity values are personal references; they do not change game-private settings.
 - The display monitor reports refresh rate and supported display modes, not actual in-game FPS.
 - Graphics presets are recommendations saved by 1-ST PP; they do not edit protected game files.
+- Automatic game detection requires Usage Access and depends on Android usage events; some OEM background restrictions may affect reliability.
 - Multi-window behavior depends on Android and the target app.
