@@ -69,22 +69,32 @@ class FloatingPanelService : Service() {
 
     private fun currentForegroundPackage(): String? {
         return try {
+            val now = System.currentTimeMillis()
             val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            val events = usage.queryEvents(System.currentTimeMillis() - 86400000L, System.currentTimeMillis())
+            // Read a short recent window instead of rescanning an entire day every 1.5 seconds.
+            val events = usage.queryEvents(now - 120000L, now)
             val event = UsageEvents.Event()
             var latestPackage: String? = null
             var latestTime = 0L
+            var latestIsForeground = false
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
-                val foreground = if (Build.VERSION.SDK_INT >= 29)
-                    event.eventType == UsageEvents.Event.ACTIVITY_RESUMED
-                else event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
-                if (foreground && event.timeStamp >= latestTime) {
+                val isForegroundEvent: Boolean
+                val isBackgroundEvent: Boolean
+                if (Build.VERSION.SDK_INT >= 29) {
+                    isForegroundEvent = event.eventType == UsageEvents.Event.ACTIVITY_RESUMED
+                    isBackgroundEvent = event.eventType == UsageEvents.Event.ACTIVITY_PAUSED
+                } else {
+                    isForegroundEvent = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
+                    isBackgroundEvent = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND
+                }
+                if ((isForegroundEvent || isBackgroundEvent) && event.timeStamp >= latestTime) {
                     latestTime = event.timeStamp
                     latestPackage = event.packageName
+                    latestIsForeground = isForegroundEvent
                 }
             }
-            latestPackage
+            if (latestIsForeground) latestPackage else null
         } catch (_: Exception) { null }
     }
     private val refreshOverlayUpdater = object : Runnable {
