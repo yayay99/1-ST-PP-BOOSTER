@@ -91,6 +91,21 @@ class FloatingPanelService : Service() {
         header.addView(fold)
         root.addView(header)
 
+        fun addSectionLabel(label: String) {
+            val heading = TextView(this).apply {
+                text = label
+                textSize = 9f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(0xFF70C9FF.toInt())
+                gravity = Gravity.CENTER_VERTICAL
+                letterSpacing = 0.14f
+                setPadding(dp(4), dp(8), 0, dp(5))
+            }
+            root.addView(heading, LinearLayout.LayoutParams(dp(224), dp(28)))
+            rows.add(heading)
+        }
+
+        addSectionLabel("GAME TOOLS")
         val toolItems = listOf(
             "MAGIC TOUCH & MAPPING" to "Open the visual mapping editor to arrange MOVE, FIRE, AIM and JUMP markers, choose marker size and opacity, and save a layout. Visual guide only; it does not inject game touches.",
             "SENSITIVITY" to "Open personal sensitivity presets.",
@@ -132,6 +147,7 @@ class FloatingPanelService : Service() {
             rows.add(item)
         }
 
+        addSectionLabel("CROSSHAIR SETTINGS")
         val crosshair = TextView(this).apply {
             text = "CROSSHAIR: OFF"
             textSize = 11f
@@ -204,6 +220,7 @@ class FloatingPanelService : Service() {
         root.addView(crosshairThickness, thicknessLp)
         rows.add(crosshairThickness)
 
+        addSectionLabel("DISPLAY")
         val refreshChipButton = TextView(this).apply {
             text = "SCREEN Hz OVERLAY: OFF"
             textSize = 11f
