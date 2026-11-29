@@ -49,6 +49,10 @@ class FloatingPanelService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        val saved = getSharedPreferences("stpp_crosshair", MODE_PRIVATE)
+        crosshairColorIndex = saved.getInt("color", 0).coerceIn(0, crosshairColors.lastIndex)
+        crosshairSizeIndex = saved.getInt("size", 1).coerceIn(0, crosshairSizes.lastIndex)
+        crosshairThicknessIndex = saved.getInt("thickness", 1).coerceIn(0, crosshairThicknesses.lastIndex)
         showPanel()
     }
 
@@ -148,7 +152,7 @@ class FloatingPanelService : Service() {
         rows.add(crosshair)
 
         val crosshairStyle = TextView(this).apply {
-            text = "CROSSHAIR COLOR: GREEN"
+            text = "CROSSHAIR COLOR: " + listOf("GREEN", "CYAN", "RED", "YELLOW")[crosshairColorIndex]
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
@@ -167,7 +171,7 @@ class FloatingPanelService : Service() {
         rows.add(crosshairStyle)
 
         val crosshairSize = TextView(this).apply {
-            text = "CROSSHAIR SIZE: NORMAL"
+            text = "CROSSHAIR SIZE: " + listOf("SMALL", "NORMAL", "LARGE")[crosshairSizeIndex]
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
@@ -184,7 +188,7 @@ class FloatingPanelService : Service() {
         rows.add(crosshairSize)
 
         val crosshairThickness = TextView(this).apply {
-            text = "CROSSHAIR THICKNESS: NORMAL"
+            text = "CROSSHAIR THICKNESS: " + listOf("THIN", "NORMAL", "THICK")[crosshairThicknessIndex]
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
@@ -347,6 +351,7 @@ class FloatingPanelService : Service() {
 
     private fun cycleCrosshairSize() {
         crosshairSizeIndex = (crosshairSizeIndex + 1) % crosshairSizes.size
+        getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit().putInt("size", crosshairSizeIndex).apply()
         val names = listOf("SMALL", "NORMAL", "LARGE")
         val button = rows.firstOrNull { it is TextView && it.text.toString().startsWith("CROSSHAIR SIZE:") } as? TextView
         button?.text = "CROSSHAIR SIZE: ${names[crosshairSizeIndex]}"
@@ -364,6 +369,7 @@ class FloatingPanelService : Service() {
 
     private fun cycleCrosshairThickness() {
         crosshairThicknessIndex = (crosshairThicknessIndex + 1) % crosshairThicknesses.size
+        getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit().putInt("thickness", crosshairThicknessIndex).apply()
         val names = listOf("THIN", "NORMAL", "THICK")
         val button = rows.firstOrNull { it is TextView && it.text.toString().startsWith("CROSSHAIR THICKNESS:") } as? TextView
         button?.text = "CROSSHAIR THICKNESS: ${names[crosshairThicknessIndex]}"
@@ -372,6 +378,7 @@ class FloatingPanelService : Service() {
 
     private fun cycleCrosshairColor() {
         crosshairColorIndex = (crosshairColorIndex + 1) % crosshairColors.size
+        getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit().putInt("color", crosshairColorIndex).apply()
         val names = listOf("GREEN", "CYAN", "RED", "YELLOW")
         crosshairStyleButton?.text = "CROSSHAIR COLOR: ${names[crosshairColorIndex]}"
         crosshairView?.invalidate()
@@ -420,8 +427,10 @@ class FloatingPanelService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (displayMetrics.widthPixels - dp(crosshairSizes[crosshairSizeIndex])) / 2
-            y = (displayMetrics.heightPixels - dp(crosshairSizes[crosshairSizeIndex])) / 2
+            val prefs = getSharedPreferences("stpp_crosshair", MODE_PRIVATE)
+            val markerSize = dp(crosshairSizes[crosshairSizeIndex])
+            x = prefs.getInt("position_x", (displayMetrics.widthPixels - markerSize) / 2)
+            y = prefs.getInt("position_y", (displayMetrics.heightPixels - markerSize) / 2)
         }
         var downX = 0f
         var downY = 0f
@@ -438,6 +447,13 @@ class FloatingPanelService : Service() {
                     markerParams.x = startX + (event.rawX - downX).toInt()
                     markerParams.y = startY + (event.rawY - downY).toInt()
                     try { wm.updateViewLayout(marker, markerParams) } catch (_: Exception) {}
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit()
+                        .putInt("position_x", markerParams.x)
+                        .putInt("position_y", markerParams.y)
+                        .apply()
                     true
                 }
                 else -> true
