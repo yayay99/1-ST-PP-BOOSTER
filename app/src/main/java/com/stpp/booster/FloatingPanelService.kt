@@ -83,7 +83,7 @@ class FloatingPanelService : Service() {
         root.addView(header)
 
         val toolItems = listOf(
-            "MAGIC TOUCH & MAPPING" to "Touch overlay and mapping controls are being developed. Availability depends on Android permissions and game compatibility.",
+            "MAGIC TOUCH & MAPPING" to "Open the visual mapping editor to arrange MOVE, FIRE, AIM and JUMP markers, choose marker size and opacity, and save a layout. Visual guide only; it does not inject game touches.",
             "SENSITIVITY" to "Open personal sensitivity presets.",
             "FPS / SCREEN INFO" to "View measured screen refresh rate and device display information. This is not the game FPS counter.",
             "HP OPTIMIZER" to "Open battery and device status tools.",
