@@ -30,6 +30,11 @@ class FloatingPanelService : Service() {
     private var crosshairButton: TextView? = null
     private var crosshairStyleButton: TextView? = null
     private var crosshairColorIndex = 0
+    private var crosshairSizeIndex = 1
+    private var crosshairThicknessIndex = 1
+    private var crosshairParams: WindowManager.LayoutParams? = null
+    private val crosshairSizes = intArrayOf(36, 44, 56)
+    private val crosshairThicknesses = intArrayOf(1, 2, 3)
     private val crosshairColors = intArrayOf(0xFF55FF9A.toInt(), 0xFF55BFFF.toInt(), 0xFFFF6464.toInt(), 0xFFFFD166.toInt())
     private var refreshOverlay: TextView? = null
     private var refreshOverlayButton: TextView? = null
@@ -160,6 +165,40 @@ class FloatingPanelService : Service() {
         styleLp.bottomMargin = dp(7)
         root.addView(crosshairStyle, styleLp)
         rows.add(crosshairStyle)
+
+        val crosshairSize = TextView(this).apply {
+            text = "CROSSHAIR SIZE: NORMAL"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { cycleCrosshairSize() }
+        }
+        val sizeLp = LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) }
+        root.addView(crosshairSize, sizeLp)
+        rows.add(crosshairSize)
+
+        val crosshairThickness = TextView(this).apply {
+            text = "CROSSHAIR THICKNESS: NORMAL"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { cycleCrosshairThickness() }
+        }
+        val thicknessLp = LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) }
+        root.addView(crosshairThickness, thicknessLp)
+        rows.add(crosshairThickness)
 
         val refreshChipButton = TextView(this).apply {
             text = "SCREEN Hz OVERLAY: OFF"
@@ -306,6 +345,31 @@ class FloatingPanelService : Service() {
         }
     }
 
+    private fun cycleCrosshairSize() {
+        crosshairSizeIndex = (crosshairSizeIndex + 1) % crosshairSizes.size
+        val names = listOf("SMALL", "NORMAL", "LARGE")
+        val button = rows.firstOrNull { it is TextView && it.text.toString().startsWith("CROSSHAIR SIZE:") } as? TextView
+        button?.text = "CROSSHAIR SIZE: ${names[crosshairSizeIndex]}"
+        crosshairParams?.let { lp ->
+            val oldSize = lp.width
+            val newSize = dp(crosshairSizes[crosshairSizeIndex])
+            lp.width = newSize
+            lp.height = newSize
+            lp.x -= (newSize - oldSize) / 2
+            lp.y -= (newSize - oldSize) / 2
+            crosshairView?.let { try { wm.updateViewLayout(it, lp) } catch (_: Exception) {} }
+        }
+        crosshairView?.invalidate()
+    }
+
+    private fun cycleCrosshairThickness() {
+        crosshairThicknessIndex = (crosshairThicknessIndex + 1) % crosshairThicknesses.size
+        val names = listOf("THIN", "NORMAL", "THICK")
+        val button = rows.firstOrNull { it is TextView && it.text.toString().startsWith("CROSSHAIR THICKNESS:") } as? TextView
+        button?.text = "CROSSHAIR THICKNESS: ${names[crosshairThicknessIndex]}"
+        crosshairView?.invalidate()
+    }
+
     private fun cycleCrosshairColor() {
         crosshairColorIndex = (crosshairColorIndex + 1) % crosshairColors.size
         val names = listOf("GREEN", "CYAN", "RED", "YELLOW")
@@ -317,6 +381,7 @@ class FloatingPanelService : Service() {
         if (crosshairEnabled) {
             crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
             crosshairView = null
+            crosshairParams = null
             crosshairEnabled = false
             crosshairButton?.text = "CROSSHAIR: OFF"
             return
@@ -328,7 +393,7 @@ class FloatingPanelService : Service() {
         val marker = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = crosshairColors[crosshairColorIndex]
-                strokeWidth = dp(2).toFloat()
+                strokeWidth = dp(crosshairThicknesses[crosshairThicknessIndex]).toFloat()
                 style = Paint.Style.STROKE
                 strokeCap = Paint.Cap.ROUND
             }
@@ -337,25 +402,26 @@ class FloatingPanelService : Service() {
                 paint.color = crosshairColors[crosshairColorIndex]
                 val cx = width / 2f
                 val cy = height / 2f
-                val arm = dp(10).toFloat()
-                val gap = dp(4).toFloat()
+                val scale = crosshairSizes[crosshairSizeIndex] / 44f
+                val arm = dp(10).toFloat() * scale
+                val gap = dp(4).toFloat() * scale
                 canvas.drawLine(cx - arm, cy, cx - gap, cy, paint)
                 canvas.drawLine(cx + gap, cy, cx + arm, cy, paint)
                 canvas.drawLine(cx, cy - arm, cx, cy - gap, paint)
                 canvas.drawLine(cx, cy + gap, cx, cy + arm, paint)
-                canvas.drawCircle(cx, cy, dp(1).toFloat(), paint)
+                canvas.drawCircle(cx, cy, dp(1).toFloat() * scale, paint)
             }
         }
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         val displayMetrics = resources.displayMetrics
         val markerParams = WindowManager.LayoutParams(
-            dp(44), dp(44), type,
+            dp(crosshairSizes[crosshairSizeIndex]), dp(crosshairSizes[crosshairSizeIndex]), type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (displayMetrics.widthPixels - dp(44)) / 2
-            y = (displayMetrics.heightPixels - dp(44)) / 2
+            x = (displayMetrics.widthPixels - dp(crosshairSizes[crosshairSizeIndex])) / 2
+            y = (displayMetrics.heightPixels - dp(crosshairSizes[crosshairSizeIndex])) / 2
         }
         var downX = 0f
         var downY = 0f
@@ -380,6 +446,7 @@ class FloatingPanelService : Service() {
         try {
             wm.addView(marker, markerParams)
             crosshairView = marker
+            crosshairParams = markerParams
             crosshairEnabled = true
             crosshairButton?.text = "CROSSHAIR: ON"
         } catch (_: Exception) {
@@ -407,6 +474,7 @@ class FloatingPanelService : Service() {
         refreshOverlayButton = null
         crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         crosshairView = null
+        crosshairParams = null
         crosshairEnabled = false
         panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         panel = null
