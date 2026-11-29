@@ -449,8 +449,9 @@ class FloatingPanelService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            x = dp(14)
-            y = dp(90)
+            val prefs = getSharedPreferences("stpp_crosshair", MODE_PRIVATE)
+            x = prefs.getInt("refresh_x", dp(14)).coerceAtLeast(0)
+            y = prefs.getInt("refresh_y", dp(90)).coerceAtLeast(0)
         }
         var downX = 0f
         var downY = 0f
@@ -464,9 +465,18 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    chipParams.x = (startX + downX - event.rawX).toInt()
-                    chipParams.y = (startY + event.rawY - downY).toInt()
+                    val maxX = (resources.displayMetrics.widthPixels - dp(48)).coerceAtLeast(0)
+                    val maxY = (resources.displayMetrics.heightPixels - dp(40)).coerceAtLeast(0)
+                    chipParams.x = (startX + downX - event.rawX).toInt().coerceIn(0, maxX)
+                    chipParams.y = (startY + event.rawY - downY).toInt().coerceIn(0, maxY)
                     try { wm.updateViewLayout(chip, chipParams) } catch (_: Exception) {}
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit()
+                        .putInt("refresh_x", chipParams.x)
+                        .putInt("refresh_y", chipParams.y)
+                        .apply()
                     true
                 }
                 else -> false
