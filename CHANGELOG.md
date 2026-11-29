@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 - 2026-11-30
+
+- Fixed the floating panel collapse control so the horizontal tools strip fully hides and the panel becomes compact.
+
+
 ## 0.1.1 - 2026-11-29
 
 - Added a branded vector launcher icon.
