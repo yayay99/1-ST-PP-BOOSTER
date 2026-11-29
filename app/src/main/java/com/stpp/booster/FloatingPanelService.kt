@@ -45,19 +45,21 @@ class FloatingPanelService : Service() {
     private var refreshOverlayButton: TextView? = null
     private val overlayHandler = Handler(Looper.getMainLooper())
     private var gameMonitorStartedAt = 0L
+    private var hasSeenGame = false
     private val gameMonitor = object : Runnable {
         override fun run() {
-            if (panel == null) return
             val now = System.currentTimeMillis()
             val foreground = currentForegroundPackage()
             val selected = getSharedPreferences("stpp_games", MODE_PRIVATE)
                 .getStringSet("selected_packages", emptySet()) ?: emptySet()
             val isGame = foreground != null && (foreground in selected || foreground == "com.mojang.minecraftpe")
             if (isGame) {
+                hasSeenGame = true
                 gameMonitorStartedAt = now
+                if (panel == null) showPanel()
             } else if (gameMonitorStartedAt == 0L) {
                 gameMonitorStartedAt = now
-            } else if (now - gameMonitorStartedAt > 12000L) {
+            } else if ((!hasSeenGame && now - gameMonitorStartedAt > 60000L) || (hasSeenGame && now - gameMonitorStartedAt > 5000L)) {
                 stopSelf()
                 return
             }
@@ -68,7 +70,7 @@ class FloatingPanelService : Service() {
     private fun currentForegroundPackage(): String? {
         return try {
             val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            val events = usage.queryEvents(System.currentTimeMillis() - 15000L, System.currentTimeMillis())
+            val events = usage.queryEvents(System.currentTimeMillis() - 86400000L, System.currentTimeMillis())
             val event = UsageEvents.Event()
             var latestPackage: String? = null
             var latestTime = 0L
@@ -100,7 +102,6 @@ class FloatingPanelService : Service() {
         crosshairSizeIndex = saved.getInt("size", 1).coerceIn(0, crosshairSizes.lastIndex)
         crosshairThicknessIndex = saved.getInt("thickness", 1).coerceIn(0, crosshairThicknesses.lastIndex)
         panelTransparencyIndex = saved.getInt("panel_transparency", 0).coerceIn(0, panelAlphaValues.lastIndex)
-        showPanel()
         gameMonitorStartedAt = System.currentTimeMillis()
         overlayHandler.postDelayed(gameMonitor, 1500L)
     }
