@@ -465,8 +465,8 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val maxX = (resources.displayMetrics.widthPixels - dp(48)).coerceAtLeast(0)
-                    val maxY = (resources.displayMetrics.heightPixels - dp(40)).coerceAtLeast(0)
+                    val maxX = (resources.displayMetrics.widthPixels - chip.width).coerceAtLeast(0)
+                    val maxY = (resources.displayMetrics.heightPixels - chip.height).coerceAtLeast(0)
                     chipParams.x = (startX + downX - event.rawX).toInt().coerceIn(0, maxX)
                     chipParams.y = (startY + event.rawY - downY).toInt().coerceIn(0, maxY)
                     try { wm.updateViewLayout(chip, chipParams) } catch (_: Exception) {}
