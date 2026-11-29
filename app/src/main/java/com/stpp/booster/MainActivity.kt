@@ -211,7 +211,7 @@ class MainActivity : Activity() {
 
     private fun openGraphicsInfo() {
         if (Build.VERSION.SDK_INT >= 30) {
-            showInfo("Graphics profiles", "Android 11+ graphics tools are being developed. 1-ST PP will show only settings supported by your device. It cannot safely rewrite protected Free Fire files or guarantee an FPS unlock.")
+            startActivity(Intent(this, GraphicsProfilesActivity::class.java))
         } else {
             showInfo("Android version", "Graphics profiles require Android 11 or newer. Other 1-ST PP features remain available on Android 10.")
         }
