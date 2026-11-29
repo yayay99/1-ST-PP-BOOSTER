@@ -2,6 +2,8 @@ package com.stpp.booster
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.AppOpsManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -209,6 +211,15 @@ class MainActivity : Activity() {
     }
 
     private fun requestOverlayAndStart() {
+        val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val usageAllowed = try {
+            appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) { false }
+        if (!usageAllowed) {
+            Toast.makeText(this, "Aktifkan akses penggunaan aplikasi agar panel otomatis hilang saat game ditutup.", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            return
+        }
         if (Settings.canDrawOverlays(this)) {
             startService(Intent(this, FloatingPanelService::class.java))
         } else {
