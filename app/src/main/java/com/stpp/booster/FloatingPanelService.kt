@@ -114,7 +114,7 @@ class FloatingPanelService : Service() {
             "SENSITIVITY" to "Open personal sensitivity presets.",
             "FPS / SCREEN INFO" to "View measured screen refresh rate and device display information. This is not the game FPS counter.",
             "HP OPTIMIZER" to "Open battery and device status tools.",
-            "FLOATING APPS" to "This opens the app-launcher workflow. Full floating windows depend on the selected app and Android multi-window support."
+            "FLOATING APPS" to "Open the 1-ST PP game launcher to choose another installed game or app. Full floating windows depend on Android multi-window support."
         )
         toolItems.forEach { (label, message) ->
             val item = TextView(this).apply {
@@ -139,6 +139,9 @@ class FloatingPanelService : Service() {
                         val intent = Intent(this@FloatingPanelService, MappingEditorActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
+                    } else if (label == "FLOATING APPS") {
+                        startActivity(Intent(this@FloatingPanelService, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
                     } else {
                         Toast.makeText(this@FloatingPanelService, message, Toast.LENGTH_LONG).show()
                     }
