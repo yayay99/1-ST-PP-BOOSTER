@@ -1,6 +1,10 @@
 package com.stpp.booster
 
 import android.app.Service
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.ServiceInfo
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
@@ -106,6 +110,7 @@ class FloatingPanelService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        startPanelMonitorForeground()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val saved = getSharedPreferences("stpp_crosshair", MODE_PRIVATE)
         crosshairColorIndex = saved.getInt("color", 0).coerceIn(0, crosshairColors.lastIndex)
@@ -114,6 +119,34 @@ class FloatingPanelService : Service() {
         panelTransparencyIndex = saved.getInt("panel_transparency", 0).coerceIn(0, panelAlphaValues.lastIndex)
         gameMonitorStartedAt = System.currentTimeMillis()
         overlayHandler.postDelayed(gameMonitor, 1500L)
+    }
+
+    private fun startPanelMonitorForeground() {
+        val channelId = "stpp_game_panel"
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                NotificationChannel(channelId, "Game panel monitor", NotificationManager.IMPORTANCE_LOW).apply {
+                    description = "Keeps the 1-ST PP game panel available while a selected game is open."
+                    setShowBadge(false)
+                }
+            )
+        }
+        val notification = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, channelId)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }.setSmallIcon(android.R.drawable.ic_menu_view)
+            .setContentTitle("1-ST PP game tools")
+            .setContentText("Monitoring selected game sessions")
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(41, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(41, notification)
+        }
     }
 
     private fun showPanel() {
