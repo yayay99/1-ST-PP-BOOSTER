@@ -1,6 +1,9 @@
 package com.stpp.booster
 
 import android.app.Service
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Canvas
@@ -41,6 +44,47 @@ class FloatingPanelService : Service() {
     private var refreshOverlay: TextView? = null
     private var refreshOverlayButton: TextView? = null
     private val overlayHandler = Handler(Looper.getMainLooper())
+    private var gameMonitorStartedAt = 0L
+    private val gameMonitor = object : Runnable {
+        override fun run() {
+            if (panel == null) return
+            val now = System.currentTimeMillis()
+            val foreground = currentForegroundPackage()
+            val selected = getSharedPreferences("stpp_games", MODE_PRIVATE)
+                .getStringSet("selected_packages", emptySet()) ?: emptySet()
+            val isGame = foreground != null && (foreground in selected || foreground == "com.mojang.minecraftpe")
+            if (isGame) {
+                gameMonitorStartedAt = now
+            } else if (gameMonitorStartedAt == 0L) {
+                gameMonitorStartedAt = now
+            } else if (now - gameMonitorStartedAt > 12000L) {
+                stopSelf()
+                return
+            }
+            overlayHandler.postDelayed(this, 1500L)
+        }
+    }
+
+    private fun currentForegroundPackage(): String? {
+        return try {
+            val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val events = usage.queryEvents(System.currentTimeMillis() - 15000L, System.currentTimeMillis())
+            val event = UsageEvents.Event()
+            var latestPackage: String? = null
+            var latestTime = 0L
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                val foreground = if (Build.VERSION.SDK_INT >= 29)
+                    event.eventType == UsageEvents.Event.ACTIVITY_RESUMED
+                else event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND
+                if (foreground && event.timeStamp >= latestTime) {
+                    latestTime = event.timeStamp
+                    latestPackage = event.packageName
+                }
+            }
+            latestPackage
+        } catch (_: Exception) { null }
+    }
     private val refreshOverlayUpdater = object : Runnable {
         override fun run() {
             refreshOverlay?.text = readScreenRefreshLabel()
@@ -57,16 +101,18 @@ class FloatingPanelService : Service() {
         crosshairThicknessIndex = saved.getInt("thickness", 1).coerceIn(0, crosshairThicknesses.lastIndex)
         panelTransparencyIndex = saved.getInt("panel_transparency", 0).coerceIn(0, panelAlphaValues.lastIndex)
         showPanel()
+        gameMonitorStartedAt = System.currentTimeMillis()
+        overlayHandler.postDelayed(gameMonitor, 1500L)
     }
 
     private fun showPanel() {
         if (panel != null) return
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(12))
+            setPadding(dp(9), dp(7), dp(9), dp(8))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.argb(panelAlphaValues[panelTransparencyIndex], 16, 27, 45))
-                cornerRadius = dp(18).toFloat()
+                cornerRadius = dp(15).toFloat()
                 setStroke(dp(1), 0xFF087BFF.toInt())
             }
         }
@@ -75,19 +121,19 @@ class FloatingPanelService : Service() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val title = TextView(this).apply {
-            text = "1-ST PP"
-            textSize = 15f
+            text = "1-ST PP  •  GAME TOOLS"
+            textSize = 12f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(3), dp(5), 0, dp(12))
-            layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f)
+            layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f)
         }
         val fold = TextView(this).apply {
             text = "−"
             textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(0xFF55BFFF.toInt())
-            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30))
             setOnClickListener { toggleCollapsed() }
         }
         header.addView(title)
@@ -104,7 +150,7 @@ class FloatingPanelService : Service() {
                 letterSpacing = 0.14f
                 setPadding(dp(4), dp(8), 0, dp(5))
             }
-            root.addView(heading, LinearLayout.LayoutParams(dp(224), dp(28)))
+            root.addView(heading, LinearLayout.LayoutParams(dp(186), dp(24)))
             rows.add(heading)
         }
 
@@ -147,8 +193,8 @@ class FloatingPanelService : Service() {
                     }
                 }
             }
-            val lp = LinearLayout.LayoutParams(dp(224), dp(43))
-            lp.bottomMargin = dp(7)
+            val lp = LinearLayout.LayoutParams(dp(186), dp(36))
+            lp.bottomMargin = dp(5)
             root.addView(item, lp)
             rows.add(item)
         }
@@ -168,7 +214,7 @@ class FloatingPanelService : Service() {
             setOnClickListener { toggleCrosshair() }
         }
         crosshairButton = crosshair
-        val crossLp = LinearLayout.LayoutParams(dp(224), dp(43))
+        val crossLp = LinearLayout.LayoutParams(dp(186), dp(36))
         crossLp.bottomMargin = dp(7)
         root.addView(crosshair, crossLp)
         rows.add(crosshair)
@@ -187,7 +233,7 @@ class FloatingPanelService : Service() {
             setOnClickListener { cycleCrosshairColor() }
         }
         crosshairStyleButton = crosshairStyle
-        val styleLp = LinearLayout.LayoutParams(dp(224), dp(43))
+        val styleLp = LinearLayout.LayoutParams(dp(186), dp(36))
         styleLp.bottomMargin = dp(7)
         root.addView(crosshairStyle, styleLp)
         rows.add(crosshairStyle)
@@ -205,7 +251,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { cycleCrosshairSize() }
         }
-        val sizeLp = LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) }
+        val sizeLp = LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) }
         root.addView(crosshairSize, sizeLp)
         rows.add(crosshairSize)
 
@@ -222,7 +268,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { cycleCrosshairThickness() }
         }
-        val thicknessLp = LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) }
+        val thicknessLp = LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) }
         root.addView(crosshairThickness, thicknessLp)
         rows.add(crosshairThickness)
 
@@ -239,7 +285,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { centerCrosshair() }
         }
-        root.addView(centerCrosshair, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        root.addView(centerCrosshair, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(centerCrosshair)
 
         addSectionLabel("DISPLAY")
@@ -257,7 +303,7 @@ class FloatingPanelService : Service() {
             setOnClickListener { toggleRefreshOverlay() }
         }
         refreshOverlayButton = refreshChipButton
-        root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(refreshChipButton)
 
         val centerRefreshChip = TextView(this).apply {
@@ -273,7 +319,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { centerRefreshOverlay() }
         }
-        root.addView(centerRefreshChip, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        root.addView(centerRefreshChip, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(centerRefreshChip)
 
         addSectionLabel("PANEL APPEARANCE")
@@ -290,7 +336,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { cyclePanelTransparency() }
         }
-        root.addView(transparencyButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        root.addView(transparencyButton, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(transparencyButton)
 
         addSectionLabel("PANEL START POSITION")
@@ -315,7 +361,7 @@ class FloatingPanelService : Service() {
             if (index < 2) lp.marginEnd = dp(5)
             positionRow.addView(choice, lp)
         }
-        root.addView(positionRow, LinearLayout.LayoutParams(dp(224), dp(36)).apply { bottomMargin = dp(7) })
+        root.addView(positionRow, LinearLayout.LayoutParams(dp(186), dp(32)).apply { bottomMargin = dp(7) })
         rows.add(positionRow)
 
         val resetPosition = TextView(this).apply {
@@ -333,7 +379,7 @@ class FloatingPanelService : Service() {
                 setPanelPosition(0)
             }
         }
-        root.addView(resetPosition, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        root.addView(resetPosition, LinearLayout.LayoutParams(dp(186), dp(36)).apply { bottomMargin = dp(7) })
         rows.add(resetPosition)
 
         val close = TextView(this).apply {
@@ -352,13 +398,13 @@ class FloatingPanelService : Service() {
         else WindowManager.LayoutParams.TYPE_PHONE
 
         val layoutParams = WindowManager.LayoutParams(
-            dp(248), WindowManager.LayoutParams.WRAP_CONTENT, windowType,
+            dp(204), WindowManager.LayoutParams.WRAP_CONTENT, windowType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             val positionPrefs = getSharedPreferences("stpp_panel", MODE_PRIVATE)
-            x = positionPrefs.getInt("x", dp(12)).coerceIn(0, (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0))
+            x = positionPrefs.getInt("x", dp(12)).coerceIn(0, (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0))
             y = positionPrefs.getInt("y", dp(110)).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
         }
 
@@ -374,7 +420,7 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    layoutParams.x = (originX + (event.rawX - downX).toInt()).coerceIn(0, (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0))
+                    layoutParams.x = (originX + (event.rawX - downX).toInt()).coerceIn(0, (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0))
                     layoutParams.y = (originY + (event.rawY - downY).toInt()).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
                     try { wm.updateViewLayout(root, layoutParams) } catch (_: Exception) {}
                     true
@@ -397,7 +443,7 @@ class FloatingPanelService : Service() {
 
     private fun setPanelPosition(position: Int) {
         val lp = params ?: return
-        val availableWidth = (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0)
+        val availableWidth = (resources.displayMetrics.widthPixels - dp(204)).coerceAtLeast(0)
         lp.x = when (position.coerceIn(0, 2)) {
             0 -> dp(12).coerceAtMost(availableWidth)
             1 -> availableWidth / 2
@@ -455,6 +501,7 @@ class FloatingPanelService : Service() {
     private fun toggleRefreshOverlay() {
         if (refreshOverlay != null) {
             overlayHandler.removeCallbacks(refreshOverlayUpdater)
+        overlayHandler.removeCallbacks(gameMonitor)
             refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
             refreshOverlay = null
             refreshOverlayButton?.text = "SCREEN Hz OVERLAY: OFF"
