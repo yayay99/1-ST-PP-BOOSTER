@@ -3,6 +3,7 @@
 ## 0.1.1 - 2026-11-29
 
 - Added a branded vector launcher icon.
+- Integrated the supplied 1-ST PP logo into the home screen header.
 - Floating panel position is remembered, can be reset, and has LEFT/CENTER/RIGHT start presets.
 - Added panel transparency presets.
 - Mapping editor now supports show-all/hide-all controls and automatically saves marker positions and visibility.
