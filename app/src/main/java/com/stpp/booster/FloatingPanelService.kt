@@ -28,6 +28,9 @@ class FloatingPanelService : Service() {
     private var crosshairView: View? = null
     private var crosshairEnabled = false
     private var crosshairButton: TextView? = null
+    private var crosshairStyleButton: TextView? = null
+    private var crosshairColorIndex = 0
+    private val crosshairColors = intArrayOf(0xFF55FF9A.toInt(), 0xFF55BFFF.toInt(), 0xFFFF6464.toInt(), 0xFFFFD166.toInt())
     private var refreshOverlay: TextView? = null
     private val overlayHandler = Handler(Looper.getMainLooper())
     private val refreshOverlayUpdater = object : Runnable {
@@ -137,6 +140,25 @@ class FloatingPanelService : Service() {
         crossLp.bottomMargin = dp(7)
         root.addView(crosshair, crossLp)
         rows.add(crosshair)
+
+        val crosshairStyle = TextView(this).apply {
+            text = "CROSSHAIR COLOR: GREEN"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { cycleCrosshairColor() }
+        }
+        crosshairStyleButton = crosshairStyle
+        val styleLp = LinearLayout.LayoutParams(dp(224), dp(43))
+        styleLp.bottomMargin = dp(7)
+        root.addView(crosshairStyle, styleLp)
+        rows.add(crosshairStyle)
 
         val refreshChipButton = TextView(this).apply {
             text = "SCREEN Hz OVERLAY: OFF"
@@ -279,6 +301,13 @@ class FloatingPanelService : Service() {
         }
     }
 
+    private fun cycleCrosshairColor() {
+        crosshairColorIndex = (crosshairColorIndex + 1) % crosshairColors.size
+        val names = listOf("GREEN", "CYAN", "RED", "YELLOW")
+        crosshairStyleButton?.text = "CROSSHAIR COLOR: ${names[crosshairColorIndex]}"
+        crosshairView?.invalidate()
+    }
+
     private fun toggleCrosshair() {
         if (crosshairEnabled) {
             crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
@@ -312,11 +341,36 @@ class FloatingPanelService : Service() {
             }
         }
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        val displayMetrics = resources.displayMetrics
         val markerParams = WindowManager.LayoutParams(
             dp(44), dp(44), type,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.CENTER }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = (displayMetrics.widthPixels - dp(44)) / 2
+            y = (displayMetrics.heightPixels - dp(44)) / 2
+        }
+        var downX = 0f
+        var downY = 0f
+        var startX = markerParams.x
+        var startY = markerParams.y
+        marker.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY
+                    startX = markerParams.x; startY = markerParams.y
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    markerParams.x = startX + (event.rawX - downX).toInt()
+                    markerParams.y = startY + (event.rawY - downY).toInt()
+                    try { wm.updateViewLayout(marker, markerParams) } catch (_: Exception) {}
+                    true
+                }
+                else -> true
+            }
+        }
         try {
             wm.addView(marker, markerParams)
             crosshairView = marker
