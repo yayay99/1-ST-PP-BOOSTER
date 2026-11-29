@@ -3,6 +3,8 @@ package com.stpp.booster
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Build
@@ -21,6 +23,9 @@ class FloatingPanelService : Service() {
     private var params: WindowManager.LayoutParams? = null
     private var collapsed = false
     private val rows = mutableListOf<View>()
+    private var crosshairView: View? = null
+    private var crosshairEnabled = false
+    private var crosshairButton: TextView? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -68,7 +73,6 @@ class FloatingPanelService : Service() {
             "SENSITIVITY" to "Sensitivity helper presets are planned. Android apps cannot directly change a game's private sensitivity setting.",
             "FPS MONITOR" to "FPS and refresh information will be shown where Android exposes measurable data. This does not unlock unsupported FPS.",
             "HP OPTIMIZER" to "Device status and battery tools are planned. Android does not let this app clear another app's private cache.",
-            "CROSSHAIR" to "Custom crosshair overlay is planned and will require the display-over-other-apps permission.",
             "FLOATING APPS" to "This opens the app-launcher workflow. Full floating windows depend on the selected app and Android multi-window support."
         )
         toolItems.forEach { (label, message) ->
@@ -98,6 +102,25 @@ class FloatingPanelService : Service() {
             root.addView(item, lp)
             rows.add(item)
         }
+
+        val crosshair = TextView(this).apply {
+            text = "CROSSHAIR: OFF"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { toggleCrosshair() }
+        }
+        crosshairButton = crosshair
+        val crossLp = LinearLayout.LayoutParams(dp(224), dp(43))
+        crossLp.bottomMargin = dp(7)
+        root.addView(crosshair, crossLp)
+        rows.add(crosshair)
 
         val close = TextView(this).apply {
             text = "CLOSE PANEL"
@@ -149,6 +172,55 @@ class FloatingPanelService : Service() {
         wm.addView(root, layoutParams)
     }
 
+
+    private fun toggleCrosshair() {
+        if (crosshairEnabled) {
+            crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+            crosshairView = null
+            crosshairEnabled = false
+            crosshairButton?.text = "CROSSHAIR: OFF"
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Izinkan tampil di atas aplikasi lain untuk memakai Crosshair.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val marker = object : View(this) {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFF55FF9A.toInt()
+                strokeWidth = dp(2).toFloat()
+                style = Paint.Style.STROKE
+                strokeCap = Paint.Cap.ROUND
+            }
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f
+                val arm = dp(10).toFloat()
+                val gap = dp(4).toFloat()
+                canvas.drawLine(cx - arm, cy, cx - gap, cy, paint)
+                canvas.drawLine(cx + gap, cy, cx + arm, cy, paint)
+                canvas.drawLine(cx, cy - arm, cx, cy - gap, paint)
+                canvas.drawLine(cx, cy + gap, cx, cy + arm, paint)
+                canvas.drawCircle(cx, cy, dp(1).toFloat(), paint)
+            }
+        }
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        val markerParams = WindowManager.LayoutParams(
+            dp(44), dp(44), type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.CENTER }
+        try {
+            wm.addView(marker, markerParams)
+            crosshairView = marker
+            crosshairEnabled = true
+            crosshairButton?.text = "CROSSHAIR: ON"
+        } catch (_: Exception) {
+            Toast.makeText(this, "Crosshair tidak dapat ditampilkan pada perangkat ini.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun toggleCollapsed() {
         collapsed = !collapsed
         rows.forEach { it.visibility = if (collapsed) View.GONE else View.VISIBLE }
@@ -163,6 +235,9 @@ class FloatingPanelService : Service() {
     }
 
     override fun onDestroy() {
+        crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        crosshairView = null
+        crosshairEnabled = false
         panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         panel = null
         params = null
