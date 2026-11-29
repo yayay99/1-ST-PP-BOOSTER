@@ -61,6 +61,9 @@ class FloatingPanelService : Service() {
                 hasSeenGame = true
                 gameMonitorStartedAt = now
                 if (panel == null) showPanel()
+            } else if (foreground == packageName) {
+                // Keep the monitor alive while a 1-ST PP helper screen is open.
+                gameMonitorStartedAt = now
             } else if (gameMonitorStartedAt == 0L) {
                 gameMonitorStartedAt = now
             } else if ((!hasSeenGame && now - gameMonitorStartedAt > 60000L) || (hasSeenGame && now - gameMonitorStartedAt > 5000L)) {
@@ -117,6 +120,7 @@ class FloatingPanelService : Service() {
         crosshairSizeIndex = saved.getInt("size", 1).coerceIn(0, crosshairSizes.lastIndex)
         crosshairThicknessIndex = saved.getInt("thickness", 1).coerceIn(0, crosshairThicknesses.lastIndex)
         panelTransparencyIndex = saved.getInt("panel_transparency", 0).coerceIn(0, panelAlphaValues.lastIndex)
+        startPanelMonitorForeground()
         gameMonitorStartedAt = System.currentTimeMillis()
         overlayHandler.postDelayed(gameMonitor, 1500L)
     }
