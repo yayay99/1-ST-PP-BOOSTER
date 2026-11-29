@@ -92,6 +92,16 @@ class MappingEditorActivity : Activity() {
         presets.addView(actionButton("MOBA PRESET") { applyPreset(false) }, LinearLayout.LayoutParams(0, dp(42), 1f))
         root.addView(presets)
 
+        val visibilityControls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
+        }
+        visibilityControls.addView(actionButton("SHOW ALL") { setAllMarkersVisible(true) }, LinearLayout.LayoutParams(0, dp(40), 1f))
+        visibilityControls.addView(View(this), LinearLayout.LayoutParams(dp(8), 1))
+        visibilityControls.addView(actionButton("HIDE ALL") { setAllMarkersVisible(false) }, LinearLayout.LayoutParams(0, dp(40), 1f))
+        root.addView(visibilityControls)
+
         val markerOptions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -200,6 +210,16 @@ class MappingEditorActivity : Activity() {
             val options = root.getChildAt(root.childCount - 1) as? LinearLayout
             (options?.getChildAt(1) as? Button)?.text = "OPACITY: " + values[markerOpacityIndex]
         }
+    }
+
+    private fun setAllMarkersVisible(visible: Boolean) {
+        markers.forEach { it.visibility = if (visible) View.VISIBLE else View.GONE }
+        Toast.makeText(
+            this,
+            if (visible) "All markers shown. Tap SAVE LAYOUT to keep this change."
+            else "All markers hidden. Tap SAVE LAYOUT to keep this change.",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun applyPreset(fps: Boolean) {
