@@ -113,7 +113,6 @@ class FloatingPanelService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startPanelMonitorForeground()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val saved = getSharedPreferences("stpp_crosshair", MODE_PRIVATE)
         crosshairColorIndex = saved.getInt("color", 0).coerceIn(0, crosshairColors.lastIndex)
@@ -549,7 +548,6 @@ class FloatingPanelService : Service() {
     private fun toggleRefreshOverlay() {
         if (refreshOverlay != null) {
             overlayHandler.removeCallbacks(refreshOverlayUpdater)
-        overlayHandler.removeCallbacks(gameMonitor)
             refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
             refreshOverlay = null
             refreshOverlayButton?.text = "SCREEN Hz OVERLAY: OFF"
