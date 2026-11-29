@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -127,7 +128,11 @@ class SensitivityActivity : Activity() {
         }
         root.addView(reset, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(label("Gunakan nilai ini sebagai catatan saat mengatur menu sensitivitas game.", 10f, muted).apply { setPadding(0, dp(12), 0, 0) })
-        setContentView(root)
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.rgb(5, 9, 18))
+            addView(root, ScrollView.LayoutParams(-1, -2))
+        })
     }
 
     private fun label(text: String, size: Float, color: Int, bold: Boolean = false) =
