@@ -84,6 +84,10 @@ class MainActivity : Activity() {
 
         page.addView(text("QUICK TOOLS", 15f, white, true))
         page.addView(space(10))
+        page.addView(action("MAGIC TOUCH & MAPPING  •  VISUAL EDITOR", false) {
+            startActivity(Intent(this, MappingEditorActivity::class.java))
+        })
+        page.addView(space(9))
         page.addView(action("FLOATING WINDOW  •  DRAGGABLE PANEL", false) { requestOverlayAndStart() })
         page.addView(space(9))
         page.addView(action("GRAPHICS PROFILES  •  ANDROID 11+", false) { openGraphicsInfo() })
