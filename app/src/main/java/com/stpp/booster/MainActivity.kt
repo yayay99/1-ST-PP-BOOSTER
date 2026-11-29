@@ -45,39 +45,42 @@ class MainActivity : Activity() {
     private fun buildHome() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(24), dp(18), dp(28))
+            setPadding(dp(16), dp(22), dp(16), dp(26))
             setBackgroundColor(bg)
         }
         val brandRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
         brand.addView(ImageView(this).apply {
             setImageResource(R.drawable.logo_1stpp)
             contentDescription = "1-ST PP logo"
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(190), dp(40)))
-        brand.addView(text("G A M I N G   S P A C E", 10f, muted, true))
+            scaleType = ImageView.ScaleType.FIT_START
+        }, LinearLayout.LayoutParams(dp(158), dp(38)))
+        brand.addView(text("G A M I N G   S P A C E", 9f, muted, true))
         brandRow.addView(brand)
         brandRow.addView(pill("BOOSTER", cyan))
         page.addView(brandRow)
-        page.addView(space(20))
+        page.addView(space(18))
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-            background = rounded(surface, Color.rgb(30, 75, 130), 18)
+            setPadding(dp(18), dp(18), dp(18), dp(17))
+            background = rounded(Color.rgb(12, 39, 75), Color.rgb(28, 112, 205), 20)
         }
-        hero.addView(text("READY TO PLAY?", 12f, cyan, true))
+        hero.addView(text("YOUR GAME. YOUR RULES.", 10f, cyan, true))
+        hero.addView(space(7))
+        hero.addView(text("Ready to play?", 25f, white, true))
         hero.addView(space(5))
-        hero.addView(text("Your games. Your setup.", 21f, white, true))
-        hero.addView(space(5))
-        hero.addView(text("Launch a game and open your gaming tools whenever you need them.", 12f, muted))
-        hero.addView(space(14))
+        hero.addView(text("Atur tools favoritmu, lalu masuk ke game dengan satu sentuhan.", 12f, muted))
+        hero.addView(space(15))
         hero.addView(action("OPEN FLOATING TOOLS", true) { requestOverlayAndStart() })
         page.addView(hero)
-        page.addView(space(22))
+        page.addView(space(20))
 
         val gamesHeader = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         gamesHeader.addView(text("MY GAMES", 15f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -86,24 +89,57 @@ class MainActivity : Activity() {
         page.addView(space(10))
         gamesContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(gamesContainer)
-        page.addView(space(22))
+        page.addView(space(20))
 
         page.addView(text("QUICK TOOLS", 15f, white, true))
-        page.addView(space(10))
-        page.addView(action("MAGIC TOUCH & MAPPING  •  VISUAL EDITOR", false) {
-            startActivity(Intent(this, MappingEditorActivity::class.java))
-        })
-        page.addView(space(9))
-        page.addView(action("FLOATING WINDOW  •  DRAGGABLE PANEL", false) { requestOverlayAndStart() })
-        page.addView(space(9))
-        page.addView(action("MINECRAFT GRAPHICS  •  ANDROID 11+", false) { openGraphicsInfo() })
-        page.addView(space(9))
-        page.addView(action("DEVICE OPTIMIZATION", false) {
-            startActivity(Intent(this, DeviceOptimizerActivity::class.java))
-        })
-        page.addView(space(20))
-        page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 10f, muted, true))
+        page.addView(space(4))
+        page.addView(text("Semua fitur utama dalam satu tempat.", 11f, muted))
+        page.addView(space(11))
 
+        fun toolCard(title: String, subtitle: String, symbol: String, click: () -> Unit): View {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(12), dp(10), dp(12))
+                background = rounded(tile, Color.rgb(35, 75, 120), 15)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { click() }
+            }
+            val icon = TextView(this).apply {
+                text = symbol
+                textSize = 19f
+                gravity = Gravity.CENTER
+                setTextColor(cyan)
+                background = rounded(Color.rgb(10, 49, 85), Color.rgb(28, 100, 165), 11)
+            }
+            card.addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)))
+            card.addView(space(10))
+            card.addView(text(title, 11f, white, true))
+            card.addView(space(4))
+            card.addView(text(subtitle, 10f, muted))
+            return card
+        }
+
+        fun addToolRow(left: View, right: View) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(left, LinearLayout.LayoutParams(0, dp(126), 1f).apply { marginEnd = dp(6) })
+            row.addView(right, LinearLayout.LayoutParams(0, dp(126), 1f).apply { marginStart = dp(6) })
+            page.addView(row)
+            page.addView(space(10))
+        }
+        addToolRow(
+            toolCard("MAGIC TOUCH", "Mapping visual", "✥") {
+                startActivity(Intent(this, MappingEditorActivity::class.java))
+            },
+            toolCard("MC GRAPHICS", "Preset Minecraft", "▦") { openGraphicsInfo() }
+        )
+        addToolRow(
+            toolCard("FLOATING PANEL", "Panel game ringkas", "◫") { requestOverlayAndStart() },
+            toolCard("DEVICE CARE", "Baterai & RAM", "⚡") {
+                startActivity(Intent(this, DeviceOptimizerActivity::class.java))
+            }
+        )
+        page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 9f, muted, true))
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             addView(page)
