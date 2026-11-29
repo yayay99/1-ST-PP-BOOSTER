@@ -83,7 +83,15 @@ class FloatingPanelService : Service() {
                     setColor(0xFF1A2B45.toInt())
                     cornerRadius = dp(10).toFloat()
                 }
-                setOnClickListener { Toast.makeText(this@FloatingPanelService, message, Toast.LENGTH_LONG).show() }
+                setOnClickListener {
+                    if (label == "MAGIC TOUCH & MAPPING") {
+                        val intent = Intent(this@FloatingPanelService, MappingEditorActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    } else {
+                        Toast.makeText(this@FloatingPanelService, message, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
             val lp = LinearLayout.LayoutParams(dp(224), dp(43))
             lp.bottomMargin = dp(7)
