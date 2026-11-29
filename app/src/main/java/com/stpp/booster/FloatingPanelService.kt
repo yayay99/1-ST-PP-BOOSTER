@@ -8,6 +8,8 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import android.view.Gravity
 import android.view.MotionEvent
@@ -26,6 +28,14 @@ class FloatingPanelService : Service() {
     private var crosshairView: View? = null
     private var crosshairEnabled = false
     private var crosshairButton: TextView? = null
+    private var refreshOverlay: TextView? = null
+    private val overlayHandler = Handler(Looper.getMainLooper())
+    private val refreshOverlayUpdater = object : Runnable {
+        override fun run() {
+            refreshOverlay?.text = readScreenRefreshLabel()
+            if (refreshOverlay != null) overlayHandler.postDelayed(this, 2000L)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -128,6 +138,22 @@ class FloatingPanelService : Service() {
         root.addView(crosshair, crossLp)
         rows.add(crosshair)
 
+        val refreshChipButton = TextView(this).apply {
+            text = "SCREEN Hz OVERLAY: OFF"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { toggleRefreshOverlay() }
+        }
+        root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        rows.add(refreshChipButton)
+
         val close = TextView(this).apply {
             text = "CLOSE PANEL"
             gravity = Gravity.CENTER
@@ -178,6 +204,80 @@ class FloatingPanelService : Service() {
         wm.addView(root, layoutParams)
     }
 
+
+    private fun readScreenRefreshLabel(): String {
+        val rate = try {
+            @Suppress("DEPRECATION")
+            if (Build.VERSION.SDK_INT >= 30) display?.refreshRate ?: 0f else wm.defaultDisplay.refreshRate
+        } catch (_: Exception) { 0f }
+        return if (rate > 0f) "SCREEN  %.0f Hz".format(rate) else "SCREEN  Hz unavailable"
+    }
+
+    private fun toggleRefreshOverlay() {
+        if (refreshOverlay != null) {
+            overlayHandler.removeCallbacks(refreshOverlayUpdater)
+            refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+            refreshOverlay = null
+            Toast.makeText(this, "Indikator refresh rate dimatikan.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Izinkan tampil di atas aplikasi lain untuk memakai indikator.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val chip = TextView(this).apply {
+            text = readScreenRefreshLabel()
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xFFBDEBFF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xE6101B2D.toInt())
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), 0xFF087BFF.toInt())
+            }
+        }
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        val chipParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            x = dp(14)
+            y = dp(90)
+        }
+        var downX = 0f
+        var downY = 0f
+        var startX = 0
+        var startY = 0
+        chip.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY
+                    startX = chipParams.x; startY = chipParams.y
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    chipParams.x = (startX + downX - event.rawX).toInt()
+                    chipParams.y = (startY + event.rawY - downY).toInt()
+                    try { wm.updateViewLayout(chip, chipParams) } catch (_: Exception) {}
+                    true
+                }
+                else -> false
+            }
+        }
+        try {
+            wm.addView(chip, chipParams)
+            refreshOverlay = chip
+            overlayHandler.post(refreshOverlayUpdater)
+            Toast.makeText(this, "Indikator SCREEN Hz aktif. Ini refresh rate layar, bukan FPS game.", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            refreshOverlay = null
+            Toast.makeText(this, "Indikator tidak dapat ditampilkan.", Toast.LENGTH_LONG).show()
+        }
+    }
 
     private fun toggleCrosshair() {
         if (crosshairEnabled) {
@@ -241,6 +341,9 @@ class FloatingPanelService : Service() {
     }
 
     override fun onDestroy() {
+        overlayHandler.removeCallbacks(refreshOverlayUpdater)
+        refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        refreshOverlay = null
         crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         crosshairView = null
         crosshairEnabled = false
