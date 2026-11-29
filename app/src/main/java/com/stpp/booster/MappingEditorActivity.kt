@@ -29,7 +29,7 @@ class MappingEditorActivity : Activity() {
     private val blue = Color.rgb(0, 126, 255)
     private val markerSizes = intArrayOf(46, 58, 72)
     private var markerSizeIndex = 1
-    private var markerOpacityIndex = 0
+    private var markerOpacityIndex = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
