@@ -10,6 +10,7 @@
 - Improved long-press marker hiding.
 - Added available/free storage information to Device Optimizer.
 - Added supported display refresh modes to the display monitor.
+- Added Balanced, Fast Drag, and Control sensitivity reference presets, with a scrollable settings page.
 - Clarified that display refresh rate (Hz) is not the same as in-game FPS.
 
 ## 0.1.0
