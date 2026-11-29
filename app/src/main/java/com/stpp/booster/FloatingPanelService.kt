@@ -32,6 +32,7 @@ class FloatingPanelService : Service() {
     private var crosshairColorIndex = 0
     private val crosshairColors = intArrayOf(0xFF55FF9A.toInt(), 0xFF55BFFF.toInt(), 0xFFFF6464.toInt(), 0xFFFFD166.toInt())
     private var refreshOverlay: TextView? = null
+    private var refreshOverlayButton: TextView? = null
     private val overlayHandler = Handler(Looper.getMainLooper())
     private val refreshOverlayUpdater = object : Runnable {
         override fun run() {
@@ -173,6 +174,7 @@ class FloatingPanelService : Service() {
             }
             setOnClickListener { toggleRefreshOverlay() }
         }
+        refreshOverlayButton = refreshChipButton
         root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
         rows.add(refreshChipButton)
 
@@ -240,6 +242,7 @@ class FloatingPanelService : Service() {
             overlayHandler.removeCallbacks(refreshOverlayUpdater)
             refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
             refreshOverlay = null
+            refreshOverlayButton?.text = "SCREEN Hz OVERLAY: OFF"
             Toast.makeText(this, "Indikator refresh rate dimatikan.", Toast.LENGTH_SHORT).show()
             return
         }
@@ -293,10 +296,12 @@ class FloatingPanelService : Service() {
         try {
             wm.addView(chip, chipParams)
             refreshOverlay = chip
+            refreshOverlayButton?.text = "SCREEN Hz OVERLAY: ON"
             overlayHandler.post(refreshOverlayUpdater)
             Toast.makeText(this, "Indikator SCREEN Hz aktif. Ini refresh rate layar, bukan FPS game.", Toast.LENGTH_LONG).show()
         } catch (_: Exception) {
             refreshOverlay = null
+            refreshOverlayButton?.text = "SCREEN Hz OVERLAY: OFF"
             Toast.makeText(this, "Indikator tidak dapat ditampilkan.", Toast.LENGTH_LONG).show()
         }
     }
@@ -322,13 +327,14 @@ class FloatingPanelService : Service() {
         }
         val marker = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0xFF55FF9A.toInt()
+                color = crosshairColors[crosshairColorIndex]
                 strokeWidth = dp(2).toFloat()
                 style = Paint.Style.STROKE
                 strokeCap = Paint.Cap.ROUND
             }
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
+                paint.color = crosshairColors[crosshairColorIndex]
                 val cx = width / 2f
                 val cy = height / 2f
                 val arm = dp(10).toFloat()
@@ -398,6 +404,7 @@ class FloatingPanelService : Service() {
         overlayHandler.removeCallbacks(refreshOverlayUpdater)
         refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         refreshOverlay = null
+        refreshOverlayButton = null
         crosshairView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         crosshairView = null
         crosshairEnabled = false
