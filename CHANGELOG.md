@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.1 - 2026-11-29
+
+- Added a branded vector launcher icon.
+- Floating panel position is remembered and can be reset.
+- Added panel transparency presets.
+- Mapping editor now supports show-all/hide-all controls and automatically saves marker positions and visibility.
+- Improved long-press marker hiding.
+- Added available/free storage information to Device Optimizer.
+- Added supported display refresh modes to the display monitor.
+- Clarified that display refresh rate (Hz) is not the same as in-game FPS.
+
+## 0.1.0
+
+- Initial Android 10+ Game Space shell.
+- Draggable floating tools panel, crosshair overlay, mapping visual editor, sensitivity reference sliders, graphics recommendations, and device information.
