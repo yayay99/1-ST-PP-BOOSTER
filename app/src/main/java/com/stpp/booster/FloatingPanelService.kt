@@ -258,6 +258,31 @@ class FloatingPanelService : Service() {
         root.addView(transparencyButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
         rows.add(transparencyButton)
 
+        val resetPosition = TextView(this).apply {
+            text = "RESET PANEL POSITION"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener {
+                val lp = params
+                if (lp != null) {
+                    lp.x = dp(12)
+                    lp.y = dp(110)
+                    try { panel?.let { wm.updateViewLayout(it, lp) } } catch (_: Exception) {}
+                    getSharedPreferences("stpp_panel", MODE_PRIVATE).edit()
+                        .putInt("x", lp.x).putInt("y", lp.y).apply()
+                }
+            }
+        }
+        root.addView(resetPosition, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        rows.add(resetPosition)
+
         val close = TextView(this).apply {
             text = "CLOSE PANEL"
             gravity = Gravity.CENTER
@@ -279,8 +304,9 @@ class FloatingPanelService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = dp(12)
-            y = dp(110)
+            val positionPrefs = getSharedPreferences("stpp_panel", MODE_PRIVATE)
+            x = positionPrefs.getInt("x", dp(12)).coerceIn(0, (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0))
+            y = positionPrefs.getInt("y", dp(110)).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
         }
 
         var downX = 0f
@@ -295,10 +321,17 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    layoutParams.x = originX + (event.rawX - downX).toInt()
-                    layoutParams.y = originY + (event.rawY - downY).toInt()
+                    layoutParams.x = (originX + (event.rawX - downX).toInt()).coerceIn(0, (resources.displayMetrics.widthPixels - dp(248)).coerceAtLeast(0))
+                    layoutParams.y = (originY + (event.rawY - downY).toInt()).coerceIn(0, (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0))
                     try { wm.updateViewLayout(root, layoutParams) } catch (_: Exception) {}
                     true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    getSharedPreferences("stpp_panel", MODE_PRIVATE).edit()
+                        .putInt("x", layoutParams.x)
+                        .putInt("y", layoutParams.y)
+                        .apply()
+                    false
                 }
                 else -> false
             }
