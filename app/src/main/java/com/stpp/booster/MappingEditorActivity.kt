@@ -132,7 +132,7 @@ class MappingEditorActivity : Activity() {
                 AlertDialog.Builder(this@MappingEditorActivity)
                     .setTitle("Hide marker?")
                     .setMessage("Hide $label from this layout? Save the layout to keep this change.")
-                    .setPositiveButton("HIDE") { _, _ -> visibility = View.GONE }
+                    .setPositiveButton("HIDE") { _, _ -> visibility = View.GONE; persistLayout(false) }
                     .setNegativeButton("CANCEL", null).show()
                 true
             }
@@ -163,7 +163,7 @@ class MappingEditorActivity : Activity() {
                     view.layoutParams = lp
                     true
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> true
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { persistLayout(false); true }
                 else -> false
             }
         }
@@ -214,6 +214,7 @@ class MappingEditorActivity : Activity() {
 
     private fun setAllMarkersVisible(visible: Boolean) {
         markers.forEach { it.visibility = if (visible) View.VISIBLE else View.GONE }
+        persistLayout(false)
         Toast.makeText(
             this,
             if (visible) "All markers shown. Tap SAVE LAYOUT to keep this change."
@@ -237,6 +238,7 @@ class MappingEditorActivity : Activity() {
             view.layoutParams = lp
             view.visibility = View.VISIBLE
         }
+        persistLayout(false)
         Toast.makeText(
             this,
             (if (fps) "FPS" else "MOBA") + " visual preset applied. Tap SAVE LAYOUT to keep it.",
@@ -269,19 +271,23 @@ class MappingEditorActivity : Activity() {
         Toast.makeText(this, "Default marker positions restored. Tap SAVE LAYOUT to keep them.", Toast.LENGTH_SHORT).show()
     }
 
-    private fun saveLayout() {
+    private fun persistLayout(showConfirmation: Boolean) {
+        if (!::stage.isInitialized || stage.width <= 0 || stage.height <= 0) return
         val editor = prefs.edit()
         markers.forEachIndexed { index, view ->
             val maxX = max(1, stage.width - view.width)
             val maxY = max(1, stage.height - view.height)
-            editor.putFloat("x_ratio_$index", (view.x / maxX).coerceIn(0f, 1f))
-            editor.putFloat("y_ratio_$index", (view.y / maxY).coerceIn(0f, 1f))
-            editor.putBoolean("visible_$index", view.visibility == View.VISIBLE)
+            editor.putFloat("x_ratio_$" + "index", (view.x / maxX).coerceIn(0f, 1f))
+            editor.putFloat("y_ratio_$" + "index", (view.y / maxY).coerceIn(0f, 1f))
+            editor.putBoolean("visible_$" + "index", view.visibility == View.VISIBLE)
         }
         editor.apply()
-        Toast.makeText(this, "Mapping layout saved for this device", Toast.LENGTH_SHORT).show()
+        if (showConfirmation) Toast.makeText(this, "Mapping layout saved on this device", Toast.LENGTH_SHORT).show()
     }
 
+    private fun saveLayout() {
+        persistLayout(true)
+    }
     private fun actionButton(label: String, click: () -> Unit) = Button(this).apply {
         text = label
         textSize = 11f
