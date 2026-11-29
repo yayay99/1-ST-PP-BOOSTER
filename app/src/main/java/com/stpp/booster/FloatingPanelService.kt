@@ -200,7 +200,7 @@ class FloatingPanelService : Service() {
         horizontalScroll.addView(contentRow, HorizontalScrollView.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
-        root.addView(horizontalScroll, LinearLayout.LayoutParams(dp(320), dp(54)))
+        root.addView(horizontalScroll, LinearLayout.LayoutParams(dp(302), dp(54)))
 
         fun addSectionLabel(label: String) {
             val heading = TextView(this).apply {
@@ -288,10 +288,11 @@ class FloatingPanelService : Service() {
 
         val crosshairStyle = TextView(this).apply {
             text = "CROSSHAIR COLOR: " + listOf("GREEN", "CYAN", "RED", "YELLOW")[crosshairColorIndex]
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -307,10 +308,11 @@ class FloatingPanelService : Service() {
 
         val crosshairSize = TextView(this).apply {
             text = "CROSSHAIR SIZE: " + listOf("SMALL", "NORMAL", "LARGE")[crosshairSizeIndex]
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -324,10 +326,11 @@ class FloatingPanelService : Service() {
 
         val crosshairThickness = TextView(this).apply {
             text = "CROSSHAIR THICKNESS: " + listOf("THIN", "NORMAL", "THICK")[crosshairThicknessIndex]
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -341,10 +344,11 @@ class FloatingPanelService : Service() {
 
         val centerCrosshair = TextView(this).apply {
             text = "CENTER CROSSHAIR"
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -358,10 +362,11 @@ class FloatingPanelService : Service() {
         addSectionLabel("DISPLAY")
         val refreshChipButton = TextView(this).apply {
             text = "SCREEN Hz OVERLAY: OFF"
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -375,10 +380,11 @@ class FloatingPanelService : Service() {
 
         val centerRefreshChip = TextView(this).apply {
             text = "CENTER SCREEN Hz OVERLAY"
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -392,10 +398,11 @@ class FloatingPanelService : Service() {
         addSectionLabel("PANEL APPEARANCE")
         val transparencyButton = TextView(this).apply {
             text = "PANEL OPACITY: " + listOf("100%", "85%", "70%")[panelTransparencyIndex]
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -433,10 +440,11 @@ class FloatingPanelService : Service() {
 
         val resetPosition = TextView(this).apply {
             text = "RESET PANEL POSITION"
-            textSize = 11f
+            textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            maxLines = 2
             setPadding(dp(5), 0, dp(5), 0)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1A2B45.toInt())
@@ -458,7 +466,8 @@ class FloatingPanelService : Service() {
             setPadding(0, dp(8), 0, dp(4))
             setOnClickListener { stopSelf() }
         }
-        contentRow.addView(close)
+        contentRow.addView(close, LinearLayout.LayoutParams(dp(76), dp(44)))
+        rows.add(close)
 
         val windowType = if (Build.VERSION.SDK_INT >= 26)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
