@@ -7,7 +7,7 @@
 ## Project goals
 
 - Game Space: discover and organize installed games, add/remove favorites, and launch games.
-- Floating panel: movable, collapsible overlay with saved position, reset-position control, and adjustable transparency.
+- Floating panel: movable, collapsible overlay with saved position, left/center/right start presets, reset-position control, and adjustable transparency.
 - Mapping editor: draggable MOVE/FIRE/AIM/JUMP visual markers, FPS/MOBA presets, show/hide controls, size/opacity settings, and automatic per-device layout saving. This editor is a visual guide only; it does not inject game touches.
 - Sensitivity helpers: device-side guidance; no claim of changing a game's internal sensitivity.
 - FPS tools: show measurable performance information where available; a target label is not an FPS unlock.
