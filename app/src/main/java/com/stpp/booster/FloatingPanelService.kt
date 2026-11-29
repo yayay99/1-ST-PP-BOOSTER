@@ -25,6 +25,8 @@ class FloatingPanelService : Service() {
     private var params: WindowManager.LayoutParams? = null
     private var collapsed = false
     private val rows = mutableListOf<View>()
+    private var panelTransparencyIndex = 0
+    private val panelAlphaValues = intArrayOf(255, 220, 185)
     private var crosshairView: View? = null
     private var crosshairEnabled = false
     private var crosshairButton: TextView? = null
@@ -53,6 +55,7 @@ class FloatingPanelService : Service() {
         crosshairColorIndex = saved.getInt("color", 0).coerceIn(0, crosshairColors.lastIndex)
         crosshairSizeIndex = saved.getInt("size", 1).coerceIn(0, crosshairSizes.lastIndex)
         crosshairThicknessIndex = saved.getInt("thickness", 1).coerceIn(0, crosshairThicknesses.lastIndex)
+        panelTransparencyIndex = saved.getInt("panel_transparency", 0).coerceIn(0, panelAlphaValues.lastIndex)
         showPanel()
     }
 
@@ -62,7 +65,7 @@ class FloatingPanelService : Service() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(12))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xF0101B2D.toInt())
+                setColor(Color.argb(panelAlphaValues[panelTransparencyIndex], 16, 27, 45))
                 cornerRadius = dp(18).toFloat()
                 setStroke(dp(1), 0xFF087BFF.toInt())
             }
@@ -238,6 +241,23 @@ class FloatingPanelService : Service() {
         root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
         rows.add(refreshChipButton)
 
+        addSectionLabel("PANEL APPEARANCE")
+        val transparencyButton = TextView(this).apply {
+            text = "PANEL OPACITY: " + listOf("100%", "85%", "70%")[panelTransparencyIndex]
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { cyclePanelTransparency() }
+        }
+        root.addView(transparencyButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        rows.add(transparencyButton)
+
         val close = TextView(this).apply {
             text = "CLOSE PANEL"
             gravity = Gravity.CENTER
@@ -288,6 +308,21 @@ class FloatingPanelService : Service() {
         wm.addView(root, layoutParams)
     }
 
+
+    private fun cyclePanelTransparency() {
+        panelTransparencyIndex = (panelTransparencyIndex + 1) % panelAlphaValues.size
+        getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit()
+            .putInt("panel_transparency", panelTransparencyIndex)
+            .apply()
+        val names = listOf("100%", "85%", "70%")
+        panel?.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.argb(panelAlphaValues[panelTransparencyIndex], 16, 27, 45))
+            cornerRadius = dp(18).toFloat()
+            setStroke(dp(1), 0xFF087BFF.toInt())
+        }
+        val button = rows.firstOrNull { it is TextView && it.text.toString().startsWith("PANEL OPACITY:") } as? TextView
+        button?.text = "PANEL OPACITY: ${names[panelTransparencyIndex]}"
+    }
 
     @Suppress("DEPRECATION")
     private fun readScreenRefreshLabel(): String {
