@@ -38,6 +38,12 @@ This is an early-access debug build. Test on a real device before calling it rel
 - [ ] Confirm battery, RAM, and storage information is displayed.
 - [ ] Open the Android battery and app settings shortcuts.
 
+## Game-specific checks
+- [ ] Free Fire: open Settings > Graphics and manually apply a supported quality / FPS combination; return to the game and check stability.
+- [ ] Free Fire MAX: repeat the graphics check independently; do not assume the same preset behaves identically.
+- [ ] Minecraft Bedrock: open Settings > Video and manually apply a supported render-distance / graphics combination; confirm the game remains stable.
+- [ ] Reopen 1-ST PP and confirm the saved recommendation profiles remain available for the selected game.
+
 ## Known limitations
 - Mapping markers are visual guides; they do not inject taps or control another game.
 - Sensitivity values are personal references; they do not change game-private settings.
