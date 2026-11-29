@@ -131,7 +131,7 @@ class SensitivityActivity : Activity() {
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(Color.rgb(5, 9, 18))
-            addView(root, ScrollView.LayoutParams(-1, -2))
+            addView(root)
         })
     }
 
