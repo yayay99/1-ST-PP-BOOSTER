@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.StatFs
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -71,11 +72,16 @@ class DeviceOptimizerActivity : Activity() {
         (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
         val availableRam = memory.availMem / (1024L * 1024L)
         val totalRam = memory.totalMem / (1024L * 1024L)
+        val storage = StatFs(filesDir.absolutePath)
+        val freeStorageMb = storage.availableBytes / (1024L * 1024L)
+        val totalStorageMb = storage.totalBytes / (1024L * 1024L)
         listOf(
             "BATTERY" to percent,
             "CHARGING" to if (charging) "Yes" else "No",
             "AVAILABLE RAM" to "$availableRam MB",
             "TOTAL RAM" to "$totalRam MB",
+            "FREE STORAGE" to "$freeStorageMb MB",
+            "TOTAL STORAGE" to "$totalStorageMb MB",
             "ANDROID" to "Android ${Build.VERSION.RELEASE}"
         ).forEach { (name, value) ->
             info.addView(label(name, 10f, cyan, true))
