@@ -147,7 +147,10 @@ class MainActivity : Activity() {
         )
         page.addView(text("Catatan: profil grafis FF/FF MAX dan Minecraft adalah panduan untuk diterapkan manual di pengaturan game. Mapping adalah panduan visual, bukan injeksi sentuhan. Indikator Hz menunjukkan refresh rate layar, bukan FPS game.", 10f, muted))
         page.addView(space(10))
-        page.addView(text("1-ST PP  •  EARLY ACCESS  •  ANDROID 10+", 9f, muted, true))
+        val appVersion = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "unknown"
+        } catch (_: Exception) { "unknown" }
+        page.addView(text("1-ST PP  •  v$appVersion  •  ANDROID 10+", 9f, muted, true))
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             addView(page)
