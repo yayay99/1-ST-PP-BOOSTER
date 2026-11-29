@@ -799,6 +799,10 @@ class FloatingPanelService : Service() {
         collapsed = !collapsed
         rows.forEach { it.visibility = if (collapsed) View.GONE else View.VISIBLE }
         panel?.let { view ->
+            // Hide the horizontal scroller too; otherwise a blank 54dp strip remains when collapsed.
+            if (view.childCount > 1) {
+                view.getChildAt(1).visibility = if (collapsed) View.GONE else View.VISIBLE
+            }
             val header = view.getChildAt(0) as? LinearLayout
             val fold = header?.getChildAt(1) as? TextView
             fold?.text = if (collapsed) "+" else "−"
