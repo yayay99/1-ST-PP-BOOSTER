@@ -51,7 +51,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        brand.addView(text("1-ST PP", 30f, blue, true))
+        brand.addView(ImageView(this).apply {
+            setImageResource(R.drawable.logo_1stpp)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(190), dp(40)))
         brand.addView(text("G A M I N G   S P A C E", 10f, muted, true))
         brandRow.addView(brand)
         brandRow.addView(pill("BOOSTER", cyan))
