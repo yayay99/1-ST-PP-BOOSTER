@@ -222,7 +222,7 @@ class MappingEditorActivity : Activity() {
         }
         (stage.parent as? LinearLayout)?.let { root ->
             val options = root.getChildAt(root.childCount - 1) as? LinearLayout
-            (options?.getChildAt(1) as? Button)?.text = "OPACITY: " + values[markerOpacityIndex]
+            (options?.getChildAt(2) as? Button)?.text = "OPACITY: " + values[markerOpacityIndex]
         }
     }
 
