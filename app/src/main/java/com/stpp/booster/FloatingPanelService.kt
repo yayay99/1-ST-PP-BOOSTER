@@ -778,6 +778,7 @@ class FloatingPanelService : Service() {
     }
 
     override fun onDestroy() {
+        overlayHandler.removeCallbacks(gameMonitor)
         overlayHandler.removeCallbacks(refreshOverlayUpdater)
         refreshOverlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         refreshOverlay = null
@@ -790,6 +791,7 @@ class FloatingPanelService : Service() {
         panel = null
         params = null
         rows.clear()
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 
