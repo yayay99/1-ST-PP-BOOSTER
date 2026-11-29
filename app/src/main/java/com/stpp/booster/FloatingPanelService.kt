@@ -496,8 +496,10 @@ class FloatingPanelService : Service() {
             val newSize = dp(crosshairSizes[crosshairSizeIndex])
             lp.width = newSize
             lp.height = newSize
-            lp.x -= (newSize - oldSize) / 2
-            lp.y -= (newSize - oldSize) / 2
+            lp.x = (lp.x - (newSize - oldSize) / 2)
+                .coerceIn(0, (resources.displayMetrics.widthPixels - newSize).coerceAtLeast(0))
+            lp.y = (lp.y - (newSize - oldSize) / 2)
+                .coerceIn(0, (resources.displayMetrics.heightPixels - newSize).coerceAtLeast(0))
             crosshairView?.let { try { wm.updateViewLayout(it, lp) } catch (_: Exception) {} }
         }
         crosshairView?.invalidate()
@@ -597,8 +599,10 @@ class FloatingPanelService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    markerParams.x = startX + (event.rawX - downX).toInt()
-                    markerParams.y = startY + (event.rawY - downY).toInt()
+                    val maxX = (resources.displayMetrics.widthPixels - markerParams.width).coerceAtLeast(0)
+                    val maxY = (resources.displayMetrics.heightPixels - markerParams.height).coerceAtLeast(0)
+                    markerParams.x = (startX + (event.rawX - downX).toInt()).coerceIn(0, maxX)
+                    markerParams.y = (startY + (event.rawY - downY).toInt()).coerceIn(0, maxY)
                     try { wm.updateViewLayout(marker, markerParams) } catch (_: Exception) {}
                     true
                 }
