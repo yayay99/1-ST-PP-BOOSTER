@@ -29,7 +29,7 @@ class MappingEditorActivity : Activity() {
     private val blue = Color.rgb(0, 126, 255)
     private val markerSizes = intArrayOf(46, 58, 72)
     private var markerSizeIndex = 1
-    private var markerOpacityIndex = 1
+    private var markerOpacityIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +59,9 @@ class MappingEditorActivity : Activity() {
             setTextColor(0xFF55BFFF.toInt())
             setPadding(0, 0, 0, dp(10))
         })
+        markerSizeIndex = prefs.getInt("marker_size_index", 1).coerceIn(0, markerSizes.lastIndex)
+        markerOpacityIndex = prefs.getInt("marker_opacity_index", 0).coerceIn(0, 2)
+
         stage = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 setColor(0xFF101B2D.toInt())
@@ -94,9 +97,9 @@ class MappingEditorActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, 0)
         }
-        markerOptions.addView(actionButton("SIZE: NORMAL") { cycleMarkerSize() }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        markerOptions.addView(actionButton("SIZE: " + listOf("SMALL", "NORMAL", "LARGE")[markerSizeIndex]) { cycleMarkerSize() }, LinearLayout.LayoutParams(0, dp(42), 1f))
         markerOptions.addView(View(this), LinearLayout.LayoutParams(dp(8), 1))
-        markerOptions.addView(actionButton("OPACITY: 85%") { cycleMarkerOpacity() }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        markerOptions.addView(actionButton("OPACITY: " + listOf("85%", "65%", "100%")[markerOpacityIndex]) { cycleMarkerOpacity() }, LinearLayout.LayoutParams(0, dp(42), 1f))
         root.addView(markerOptions)
 
         setContentView(root)
@@ -158,12 +161,13 @@ class MappingEditorActivity : Activity() {
     }
 
     private fun withMarkerOpacity(color: Int): Int {
-        val alpha = intArrayOf(0xFF, 0xD9, 0xA6)[markerOpacityIndex]
+        val alpha = intArrayOf(0xD9, 0xA6, 0xFF)[markerOpacityIndex]
         return (color and 0x00FFFFFF) or (alpha shl 24)
     }
 
     private fun cycleMarkerSize() {
         markerSizeIndex = (markerSizeIndex + 1) % markerSizes.size
+        prefs.edit().putInt("marker_size_index", markerSizeIndex).apply()
         val labels = listOf("SMALL", "NORMAL", "LARGE")
         markers.forEach { view ->
             val base = markerSizes[markerSizeIndex]
@@ -183,6 +187,7 @@ class MappingEditorActivity : Activity() {
 
     private fun cycleMarkerOpacity() {
         markerOpacityIndex = (markerOpacityIndex + 1) % 3
+        prefs.edit().putInt("marker_opacity_index", markerOpacityIndex).apply()
         val values = listOf("85%", "65%", "100%")
         markers.forEach { marker ->
             marker.background = GradientDrawable().apply {
