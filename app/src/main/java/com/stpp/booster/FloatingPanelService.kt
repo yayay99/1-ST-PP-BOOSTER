@@ -81,7 +81,7 @@ class FloatingPanelService : Service() {
         val toolItems = listOf(
             "MAGIC TOUCH & MAPPING" to "Touch overlay and mapping controls are being developed. Availability depends on Android permissions and game compatibility.",
             "SENSITIVITY" to "Open personal sensitivity presets.",
-            "FPS MONITOR" to "FPS and refresh information will be shown where Android exposes measurable data. This does not unlock unsupported FPS.",
+            "FPS / SCREEN INFO" to "View measured screen refresh rate and device display information. This is not the game FPS counter.",
             "HP OPTIMIZER" to "Open battery and device status tools.",
             "FLOATING APPS" to "This opens the app-launcher workflow. Full floating windows depend on the selected app and Android multi-window support."
         )
@@ -100,7 +100,7 @@ class FloatingPanelService : Service() {
                 setOnClickListener {
                     if (label == "HP OPTIMIZER") {
                         startActivity(Intent(this@FloatingPanelService, DeviceOptimizerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } else if (label == "FPS MONITOR") {
+                    } else if (label == "FPS / SCREEN INFO") {
                         startActivity(Intent(this@FloatingPanelService, FpsMonitorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } else if (label == "SENSITIVITY") {
                         startActivity(Intent(this@FloatingPanelService, SensitivityActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
