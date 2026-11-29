@@ -20,6 +20,8 @@ This is an early-access debug build. Test on a real device before calling it rel
 - [ ] Enable and disable the crosshair overlay.
 - [ ] Move it, change color, size, and thickness.
 - [ ] Enable and disable the SCREEN Hz overlay and move its chip.
+- [ ] Use CENTER SCREEN Hz OVERLAY and confirm the chip returns to the center.
+- [ ] Close/reopen the panel and confirm the chip's saved position is restored.
 - [ ] Confirm the displayed Hz is the screen refresh rate, not the game's rendered FPS.
 
 ## Mapping visual editor
