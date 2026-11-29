@@ -260,6 +260,22 @@ class FloatingPanelService : Service() {
         root.addView(refreshChipButton, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
         rows.add(refreshChipButton)
 
+        val centerRefreshChip = TextView(this).apply {
+            text = "CENTER SCREEN Hz OVERLAY"
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, dp(8), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B45.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            setOnClickListener { centerRefreshOverlay() }
+        }
+        root.addView(centerRefreshChip, LinearLayout.LayoutParams(dp(224), dp(43)).apply { bottomMargin = dp(7) })
+        rows.add(centerRefreshChip)
+
         addSectionLabel("PANEL APPEARANCE")
         val transparencyButton = TextView(this).apply {
             text = "PANEL OPACITY: " + listOf("100%", "85%", "70%")[panelTransparencyIndex]
@@ -414,6 +430,26 @@ class FloatingPanelService : Service() {
             if (Build.VERSION.SDK_INT >= 30) display?.refreshRate ?: 0f else wm.defaultDisplay.refreshRate
         } catch (_: Exception) { 0f }
         return if (rate > 0f) "SCREEN  %.0f Hz".format(rate) else "SCREEN  Hz unavailable"
+    }
+
+    private fun centerRefreshOverlay() {
+        val chip = refreshOverlay ?: run {
+            Toast.makeText(this, "Aktifkan SCREEN Hz OVERLAY terlebih dahulu.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val lp = chip.layoutParams as? WindowManager.LayoutParams ?: return
+        lp.x = ((resources.displayMetrics.widthPixels - chip.width) / 2).coerceAtLeast(0)
+        lp.y = ((resources.displayMetrics.heightPixels - chip.height) / 2).coerceAtLeast(0)
+        try {
+            wm.updateViewLayout(chip, lp)
+            getSharedPreferences("stpp_crosshair", MODE_PRIVATE).edit()
+                .putInt("refresh_x", lp.x)
+                .putInt("refresh_y", lp.y)
+                .apply()
+            Toast.makeText(this, "Posisi overlay SCREEN Hz dipusatkan.", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat memindahkan overlay.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun toggleRefreshOverlay() {
