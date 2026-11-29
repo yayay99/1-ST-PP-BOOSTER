@@ -34,6 +34,18 @@
 
 Open in Android Studio with JDK 17 and Android SDK 36, sync Gradle, then build the `app` module. GitHub Actions also builds a debug APK on each push; download `1-ST-PP-debug` from the successful workflow run's Artifacts section. This is an early-access build and needs real-device testing before release. The foreground monitor displays an ongoing notification while it watches for selected games; Android may still restrict background behavior on some device manufacturers. Follow the [device test checklist](TESTING.md) before wider distribution.
 
+## First-run setup and troubleshooting
+
+1. Install the debug APK and open 1-ST PP.
+2. Add Free Fire / Free Fire MAX (or another supported game) to Game Space.
+3. To use the floating panel, grant **Display over other apps** when Android asks.
+4. Grant **Usage Access** so 1-ST PP can recognize when a selected game enters or leaves the foreground. Without this permission, automatic panel show/hide cannot work.
+5. Start Floating Tools, then launch the selected game from Game Space. The panel should appear during the game session and close after leaving the game.
+6. If the panel does not appear or closes unexpectedly, confirm both permissions remain enabled. Some Android manufacturers also require allowing background activity / disabling battery restrictions for 1-ST PP. Menu names differ by device.
+7. To stop the panel manually, use its close control or stop the foreground service from Android's notification controls.
+
+**Privacy note:** Usage Access is used locally by the app to inspect recent foreground app events for game-session detection. The project does not need game account credentials. The ongoing notification indicates that the session monitor is active.
+
 ## Important limitations
 
 Android apps cannot universally force a game's FPS, change its internal sensitivity, unlock unsupported refresh rates, alter private game graphics files, clear other apps' private caches, or show every app in a floating window. Features use documented Android APIs, explicit user permissions, and runtime compatibility checks.
