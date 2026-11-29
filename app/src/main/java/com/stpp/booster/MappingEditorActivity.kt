@@ -293,9 +293,9 @@ class MappingEditorActivity : Activity() {
             val lp = view.layoutParams as FrameLayout.LayoutParams
             val maxX = max(1, stage.width - view.width)
             val maxY = max(1, stage.height - view.height)
-            editor.putFloat("x_ratio_$" + "index", (lp.leftMargin.toFloat() / maxX).coerceIn(0f, 1f))
-            editor.putFloat("y_ratio_$" + "index", (lp.topMargin.toFloat() / maxY).coerceIn(0f, 1f))
-            editor.putBoolean("visible_$" + "index", view.visibility == View.VISIBLE)
+            editor.putFloat("x_ratio_$index", (lp.leftMargin.toFloat() / maxX).coerceIn(0f, 1f))
+            editor.putFloat("y_ratio_$index", (lp.topMargin.toFloat() / maxY).coerceIn(0f, 1f))
+            editor.putBoolean("visible_$index", view.visibility == View.VISIBLE)
         }
         editor.apply()
         if (showConfirmation) Toast.makeText(this, "Mapping layout saved on this device", Toast.LENGTH_SHORT).show()
