@@ -27,6 +27,9 @@ class MappingEditorActivity : Activity() {
     private val markers = mutableListOf<TextView>()
     private val markerLabels = listOf("MOVE", "FIRE", "AIM", "JUMP")
     private val blue = Color.rgb(0, 126, 255)
+    private val markerSizes = intArrayOf(46, 58, 72)
+    private var markerSizeIndex = 1
+    private var markerOpacityIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +89,16 @@ class MappingEditorActivity : Activity() {
         presets.addView(actionButton("MOBA PRESET") { applyPreset(false) }, LinearLayout.LayoutParams(0, dp(42), 1f))
         root.addView(presets)
 
+        val markerOptions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
+        }
+        markerOptions.addView(actionButton("SIZE: NORMAL") { cycleMarkerSize() }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        markerOptions.addView(View(this), LinearLayout.LayoutParams(dp(8), 1))
+        markerOptions.addView(actionButton("OPACITY: 85%") { cycleMarkerOpacity() }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        root.addView(markerOptions)
+
         setContentView(root)
         stage.post { restoreLayout() }
     }
@@ -98,7 +111,7 @@ class MappingEditorActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = GradientDrawable().apply {
-                setColor(0xDD087BFF.toInt())
+                setColor(withMarkerOpacity(0xFF087BFF.toInt()))
                 cornerRadius = dp(28).toFloat()
                 setStroke(dp(2), 0xFF72C9FF.toInt())
             }
@@ -111,7 +124,8 @@ class MappingEditorActivity : Activity() {
                 true
             }
         }
-        val size = dp(if (label == "MOVE") 66 else 58)
+        val baseSize = markerSizes[markerSizeIndex]
+        val size = dp(if (label == "MOVE") (baseSize * 1.12f).toInt() else baseSize)
         stage.addView(marker, FrameLayout.LayoutParams(size, size))
         var downRawX = 0f
         var downRawY = 0f
@@ -141,6 +155,46 @@ class MappingEditorActivity : Activity() {
             }
         }
         markers.add(marker)
+    }
+
+    private fun withMarkerOpacity(color: Int): Int {
+        val alpha = intArrayOf(0xFF, 0xD9, 0xA6)[markerOpacityIndex]
+        return (color and 0x00FFFFFF) or (alpha shl 24)
+    }
+
+    private fun cycleMarkerSize() {
+        markerSizeIndex = (markerSizeIndex + 1) % markerSizes.size
+        val labels = listOf("SMALL", "NORMAL", "LARGE")
+        markers.forEach { view ->
+            val base = markerSizes[markerSizeIndex]
+            val size = dp(if (view.text == "MOVE") (base * 1.12f).toInt() else base)
+            view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).apply {
+                width = size
+                height = size
+                leftMargin = leftMargin.coerceIn(0, max(0, stage.width - size))
+                topMargin = topMargin.coerceIn(0, max(0, stage.height - size))
+            }
+        }
+        (stage.parent as? LinearLayout)?.let { root ->
+            val options = root.getChildAt(root.childCount - 1) as? LinearLayout
+            (options?.getChildAt(0) as? Button)?.text = "SIZE: " + labels[markerSizeIndex]
+        }
+    }
+
+    private fun cycleMarkerOpacity() {
+        markerOpacityIndex = (markerOpacityIndex + 1) % 3
+        val values = listOf("85%", "65%", "100%")
+        markers.forEach { marker ->
+            marker.background = GradientDrawable().apply {
+                setColor(withMarkerOpacity(0xFF087BFF.toInt()))
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), 0xFF72C9FF.toInt())
+            }
+        }
+        (stage.parent as? LinearLayout)?.let { root ->
+            val options = root.getChildAt(root.childCount - 1) as? LinearLayout
+            (options?.getChildAt(1) as? Button)?.text = "OPACITY: " + values[markerOpacityIndex]
+        }
     }
 
     private fun applyPreset(fps: Boolean) {
