@@ -22,3 +22,9 @@
 
 - Initial Android 10+ Game Space shell.
 - Draggable floating tools panel, crosshair overlay, mapping visual editor, sensitivity reference sliders, graphics recommendations, and device information.
+
+
+## 0.1.7
+- Incremented app version for the next early-access build.
+- Added explicit release-readiness notes separating successful CI packaging from physical-device validation.
+- Expanded the device checklist with separate Free Fire, Free Fire MAX, and Minecraft manual graphics checks.
