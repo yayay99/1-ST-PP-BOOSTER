@@ -282,7 +282,8 @@ class MappingEditorActivity : Activity() {
             view.layoutParams = lp
             view.visibility = View.VISIBLE
         }
-        Toast.makeText(this, "Default marker positions restored. Tap SAVE LAYOUT to keep them.", Toast.LENGTH_SHORT).show()
+        persistLayout(false)
+        Toast.makeText(this, "Default marker positions restored and saved.", Toast.LENGTH_SHORT).show()
     }
 
     private fun persistLayout(showConfirmation: Boolean) {
